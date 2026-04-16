@@ -1,5 +1,5 @@
+# Hello World Project
 
-- Open docs/index.html in browser
 ## Build & Run
 - Open docs/index.html in browser
 
