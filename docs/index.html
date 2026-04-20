@@ -19,12 +19,24 @@
     }
     h1 { color: #d4a574; font-size: 2.5rem; }
     .clock { font-size: 1.5rem; color: #7eb8da; font-variant-numeric: tabular-nums; }
+    .counter { display: flex; align-items: center; gap: 16px; }
+    #count { font-size: 2rem; color: #d4a574; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: center; }
+    #counter-btn {
+      background: #2a2a4a; color: #7eb8da; border: 1px solid #7eb8da;
+      padding: 8px 20px; border-radius: 6px; font-size: 1rem; cursor: pointer;
+      transition: background 0.2s;
+    }
+    #counter-btn:hover { background: #3a3a5a; }
     .footer { font-size: 0.85rem; color: #888; }
   </style>
 </head>
 <body>
   <h1>Hello World from monogatari-it-dept!</h1>
   <div class="clock" id="clock"></div>
+  <div class="counter">
+    <span id="count">0</span>
+    <button id="counter-btn">カウント +1</button>
+  </div>
   <div class="footer">Built with Claude Code</div>
   <script>
     function tick() {
@@ -32,6 +44,12 @@
     }
     tick();
     setInterval(tick, 1000);
+
+    let count = 0;
+    document.getElementById('counter-btn').addEventListener('click', () => {
+      count++;
+      document.getElementById('count').textContent = count;
+    });
   </script>
 </body>
 </html>
