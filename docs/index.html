@@ -2,54 +2,2906 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello World</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0d0420">
+  <meta name="format-detection" content="telephone=no">
+  <title>Dice Inflation - 爽快ダイスローグライト</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, .die, .trinket, .shop-card, .mute-btn { touch-action: manipulation; }
+    :root {
+      --bg: #0d0420;
+      --bg-card: #1a0a3a;
+      --bg-elev: #2a1454;
+      --pink: #ff3d8b;
+      --cyan: #4be6ff;
+      --gold: #ffd24a;
+      --green: #6bff8e;
+      --red: #ff5a5a;
+      --text: #e8e0ff;
+      --text-dim: #9d8fc7;
+      --border: #4a2c8c;
+    }
+    html, body {
+      background: radial-gradient(ellipse at top, #1a0a3a 0%, #0d0420 60%, #050010 100%);
+      color: var(--text);
+      font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     body {
-      background: #1a1a2e;
-      color: #e0e0e0;
-      font-family: -apple-system, sans-serif;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: center;
+      overscroll-behavior: none;
+    }
+    #game {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ===== ボスパネル ===== */
+    .boss-panel {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: linear-gradient(90deg, rgba(0,0,0,0.7) 0%, var(--boss-color, #555)33 60%, rgba(0,0,0,0.7) 100%);
+      border: 1.5px solid var(--boss-color, var(--border));
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 0 18px var(--boss-color, transparent), inset 0 0 12px rgba(0,0,0,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .boss-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 50%, var(--boss-color, transparent) 0%, transparent 60%);
+      opacity: 0.18;
+      pointer-events: none;
+    }
+    .boss-portrait {
+      font-size: 2.6rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 10px var(--boss-color)) drop-shadow(0 0 4px #000);
+      animation: bossIdle 3s ease-in-out infinite;
+    }
+    @keyframes bossIdle {
+      0%, 100% { transform: scale(1) rotate(0); }
+      50%      { transform: scale(1.06) rotate(-2deg); }
+    }
+    .boss-info { min-width: 0; }
+    .boss-tag {
+      font-size: 0.6rem;
+      color: var(--boss-color);
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-shadow: 0 0 6px var(--boss-color);
+    }
+    .boss-name-line {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      text-shadow: 0 0 8px var(--boss-color);
+      line-height: 1.2;
+    }
+    .boss-title-line {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .boss-gimmick-line {
+      font-size: 0.72rem;
+      color: var(--boss-color);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .boss-hp {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 90px;
+    }
+    .boss-hp-label {
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+    .boss-hp-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--boss-color);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .boss-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--boss-color), #fff);
+      width: 100%;
+      transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 0 8px var(--boss-color);
+    }
+    .boss-panel.boss-low { animation: bossPulse 0.6s infinite; }
+    @keyframes bossPulse {
+      0%, 100% { box-shadow: 0 0 18px var(--boss-color); }
+      50%      { box-shadow: 0 0 36px var(--boss-color), 0 0 60px var(--boss-color); }
+    }
+    .boss-panel.boss-dead .boss-portrait {
+      animation: bossDie 0.8s forwards;
+    }
+    @keyframes bossDie {
+      0%   { transform: scale(1) rotate(0); filter: drop-shadow(0 0 10px var(--boss-color)); }
+      40%  { transform: scale(1.5) rotate(-15deg); filter: drop-shadow(0 0 20px #fff) brightness(2); }
+      100% { transform: scale(0.2) rotate(-90deg); opacity: 0; }
+    }
+
+    /* ===== ボス登場モーダル ===== */
+    .boss-entrance {
+      text-align: center;
+      padding: 8px;
+    }
+    .boss-entrance .boss-tag-big {
+      font-size: 0.85rem;
+      color: var(--boss-color);
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      margin-bottom: 4px;
+      text-shadow: 0 0 12px var(--boss-color);
+    }
+    .boss-entrance .boss-portrait-huge {
+      font-size: 7rem;
+      line-height: 1;
+      margin: 14px 0;
+      filter: drop-shadow(0 0 24px var(--boss-color)) drop-shadow(0 0 8px #000);
+      animation: bossEntrance 1.2s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes bossEntrance {
+      0%   { transform: scale(0.1) rotate(180deg); opacity: 0; }
+      40%  { transform: scale(1.3) rotate(-10deg); opacity: 1; }
+      60%  { transform: scale(0.95) rotate(4deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .boss-entrance .boss-name-huge {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--text);
+      text-shadow: 0 0 18px var(--boss-color), 0 0 4px #fff;
+      letter-spacing: 0.05em;
+    }
+    .boss-entrance .boss-title-huge {
+      font-size: 0.85rem;
+      color: var(--boss-color);
+      letter-spacing: 0.2em;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .boss-entrance .boss-quote-huge {
+      font-style: italic;
+      color: var(--text-dim);
+      margin: 14px 8px;
+      padding: 10px;
+      border-left: 3px solid var(--boss-color);
+      border-right: 3px solid var(--boss-color);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .boss-entrance .boss-gimmick-huge {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--boss-color);
+      border-radius: 8px;
+      padding: 8px;
+      color: var(--boss-color);
+      font-weight: 700;
+      margin: 8px 0 14px;
+      letter-spacing: 0.04em;
+    }
+    .engage-btn {
+      display: block;
+      margin: 8px auto 0;
+      padding: 14px 36px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, var(--boss-color), #000);
+      color: #fff;
+      border: 2px solid var(--boss-color);
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.15em;
+      box-shadow: 0 0 20px var(--boss-color);
+      text-shadow: 0 0 8px #000;
+      transition: transform 0.1s;
+    }
+    .engage-btn:hover { transform: scale(1.05); }
+    .engage-btn:active { transform: scale(0.97); }
+
+    /* ===== 死亡演出 ===== */
+    .death-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      animation: deathFade 2.4s ease-out forwards;
+    }
+    @keyframes deathFade {
+      0%   { background: rgba(255, 0, 0, 0.9); }
+      15%  { background: rgba(180, 0, 0, 0.65); }
+      40%  { background: rgba(60, 0, 0, 0.7); }
+      100% { background: rgba(15, 0, 0, 0.85); }
+    }
+    .death-overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(255,0,0,0.04) 3px, rgba(255,0,0,0.04) 4px),
+        repeating-linear-gradient(90deg, transparent 0, transparent 7px, rgba(0,0,0,0.05) 7px, rgba(0,0,0,0.05) 8px);
+      mix-blend-mode: multiply;
+      animation: scanShake 0.1s steps(4) infinite;
+    }
+    @keyframes scanShake {
+      0%, 100% { transform: translate(0,0); }
+      25%      { transform: translate(-1px, 1px); }
+      50%      { transform: translate(1px, -1px); }
+      75%      { transform: translate(-1px, -1px); }
+    }
+    .glass-crack {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: crackAppear 0.7s ease-out;
+    }
+    @keyframes crackAppear {
+      0%   { opacity: 0; transform: scale(0.4); }
+      40%  { opacity: 1; }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .death-text {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(3rem, 14vw, 9rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #ff2222;
+      text-shadow:
+        0 0 50px #ff0000,
+        0 0 12px #ff5555,
+        0 0 4px #fff,
+        4px 6px 0 #6e0a0a,
+        -2px -2px 0 #6e0a0a;
+      animation: deathTextPop 2.2s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+      font-family: "Times New Roman", serif;
+      font-style: italic;
+      white-space: nowrap;
+    }
+    @keyframes deathTextPop {
+      0%   { transform: translate(-50%, -50%) scale(0.05); opacity: 0; filter: blur(20px); }
+      30%  { transform: translate(-50%, -50%) scale(1.6); opacity: 1; filter: blur(0); }
+      45%  { transform: translate(-50%, -50%) scale(0.95); }
+      55%  { transform: translate(-50%, -50%) scale(1.05); }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    body.death-shake {
+      animation: deathShake 0.3s steps(2) 6;
+    }
+    @keyframes deathShake {
+      0%, 100% { transform: translate(0,0); }
+      20%      { transform: translate(-8px, 4px); }
+      40%      { transform: translate(8px, -4px); }
+      60%      { transform: translate(-6px, -3px); }
+      80%      { transform: translate(6px, 3px); }
+    }
+
+    .modal h2.defeat {
+      font-family: "Times New Roman", serif;
+      font-style: italic;
+      font-size: 2.2rem;
+      letter-spacing: 0.15em;
+      color: #ff2222;
+      text-shadow: 0 0 20px #ff0000, 0 4px 0 #6e0a0a;
+    }
+    .modal .boss-defeat-portrait {
+      font-size: 4.5rem;
+      text-align: center;
+      margin: 12px 0;
+      filter: drop-shadow(0 0 16px var(--boss-color)) drop-shadow(0 0 4px #000);
+      animation: bossLaugh 1.5s ease-in-out infinite;
+    }
+    @keyframes bossLaugh {
+      0%, 100% { transform: scale(1) rotate(0); }
+      25%      { transform: scale(1.1) rotate(-6deg); }
+      50%      { transform: scale(1.05) rotate(0); }
+      75%      { transform: scale(1.1) rotate(6deg); }
+    }
+    .modal .death-quote {
+      font-style: italic;
+      color: #ff8080;
+      text-align: center;
+      margin: 8px 16px 14px;
+      padding: 10px;
+      border-top: 1px dashed #6e0a0a;
+      border-bottom: 1px dashed #6e0a0a;
+      font-size: 0.95rem;
+    }
+
+    /* HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    @media (min-width: 600px) {
+      .hud { grid-template-columns: repeat(6, 1fr); }
+    }
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 4px;
+    }
+    .hud-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .hud-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .hud-value.score { color: var(--gold); }
+    .hud-value.target { color: var(--pink); }
+    .hud-value.ante { color: var(--cyan); }
+    .hud-value.turns { color: var(--green); }
+    .hud-value.rolls { color: #c084ff; }
+    .hud-value.coins { color: var(--gold); text-shadow: 0 0 8px rgba(255, 210, 74, 0.4); }
+
+    /* Progress bar */
+    .progress {
+      grid-column: 1 / -1;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--gold));
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 0 12px var(--pink);
+    }
+    .progress-fill.cleared {
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      box-shadow: 0 0 16px var(--green);
+    }
+
+    /* Trinkets */
+    .trinkets {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 130px;
+      scrollbar-width: thin;
+    }
+    .trinkets:empty::before {
+      content: "トリンケットなし — ノルマ達成で獲得";
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin: auto;
+    }
+    .trinket {
+      flex: 0 0 auto;
+      width: 124px;
+      padding: 28px 8px 10px;
+      background: linear-gradient(160deg, var(--bg-elev), var(--bg-card));
+      border: 1.5px solid var(--cat-color, var(--cyan));
+      border-radius: 10px;
+      box-shadow: 0 0 10px var(--cat-glow, rgba(75, 230, 255, 0.25)), inset 0 1px 0 rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .trinket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top, var(--cat-color, var(--cyan)) 0%, transparent 60%);
+      opacity: 0.12;
+      pointer-events: none;
+    }
+    .trinket:hover { transform: translateY(-3px); box-shadow: 0 4px 20px var(--cat-glow, rgba(75, 230, 255, 0.5)); }
+
+    .trinket .chip {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 0.58rem;
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: var(--cat-color);
+      color: #0a0420;
+      box-shadow: 0 0 6px var(--cat-glow);
+    }
+    .trinket .icon {
+      font-size: 1.9rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 6px var(--cat-glow));
+      margin-top: 2px;
+    }
+    .trinket .name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .trinket .badge {
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--cat-color);
+      border: 1px solid var(--cat-color);
+      text-shadow: 0 0 8px var(--cat-glow);
+    }
+    .trinket .trigger {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    /* カテゴリ別カラー */
+    .trinket.cat-base    { --cat-color: #4be6ff; --cat-glow: rgba(75, 230, 255, 0.5); }
+    .trinket.cat-mult    { --cat-color: #ff3d8b; --cat-glow: rgba(255, 61, 139, 0.5); }
+    .trinket.cat-multx   { --cat-color: #c084ff; --cat-glow: rgba(192, 132, 255, 0.55); }
+    .trinket.cat-exp     { --cat-color: #ffd24a; --cat-glow: rgba(255, 210, 74, 0.55); }
+    .trinket.cat-passive { --cat-color: #6bff8e; --cat-glow: rgba(107, 255, 142, 0.45); }
+
+    /* ===== レアリティ ===== */
+    .trinket.rarity-rare {
+      border-width: 2px;
+      box-shadow: 0 0 14px var(--cat-glow), 0 0 4px rgba(75, 230, 255, 0.5) inset;
+    }
+    .trinket.rarity-rare::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      background-size: 200% 100%;
+      animation: rareShine 2.5s linear infinite;
+      mix-blend-mode: overlay;
+    }
+    @keyframes rareShine {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .trinket.rarity-legendary {
+      background:
+        linear-gradient(160deg, var(--bg-elev), var(--bg-card)) padding-box,
+        linear-gradient(45deg, #ffd24a, #ff3d8b, #c084ff, #4be6ff, #ffd24a, #ff3d8b) border-box;
+      background-size: auto, 300% 300%;
+      border: 2.5px solid transparent;
+      box-shadow: 0 0 20px rgba(255, 210, 74, 0.6), 0 0 40px rgba(255, 61, 139, 0.4);
+      animation: legendaryBorder 3s linear infinite;
+    }
+    @keyframes legendaryBorder {
+      0%   { background-position: 0 0, 0% 50%; }
+      100% { background-position: 0 0, 300% 50%; }
+    }
+    .trinket.rarity-legendary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(255, 210, 74, 0.18) 0%, transparent 70%);
+      animation: legendaryPulse 2s ease-in-out infinite;
+    }
+    @keyframes legendaryPulse {
+      0%, 100% { opacity: 0.4; }
+      50%      { opacity: 1; }
+    }
+    .trinket.rarity-legendary .icon {
+      animation: legendaryIcon 3s ease-in-out infinite;
+    }
+    @keyframes legendaryIcon {
+      0%, 100% { filter: drop-shadow(0 0 6px var(--cat-glow)); }
+      50%      { filter: drop-shadow(0 0 16px var(--cat-color)) drop-shadow(0 0 8px #fff); }
+    }
+
+    /* レアリティラベル */
+    .trinket .rarity-chip {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 0.55rem;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+    .rarity-chip.rarity-common    { background: rgba(157, 143, 199, 0.25); color: #9d8fc7; }
+    .rarity-chip.rarity-rare      { background: rgba(75, 230, 255, 0.25); color: #4be6ff; border: 1px solid #4be6ff; }
+    .rarity-chip.rarity-legendary {
+      background: linear-gradient(90deg, #ffd24a, #ff3d8b, #c084ff, #ffd24a);
+      background-size: 200% 100%;
+      color: #1a0a3a;
+      animation: legendaryChip 2s linear infinite;
+      text-shadow: 0 0 4px rgba(255,255,255,0.6);
+    }
+    @keyframes legendaryChip {
+      0% { background-position: 0% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .trinket.activated {
+      animation: trinketFlash 0.5s;
+    }
+    @keyframes trinketFlash {
+      0%   { box-shadow: 0 0 10px var(--cat-glow); transform: translateY(0) scale(1); }
+      40%  { box-shadow: 0 0 35px var(--cat-color), 0 0 70px var(--cat-glow); transform: translateY(-4px) scale(1.08); }
+      100% { box-shadow: 0 0 10px var(--cat-glow); transform: translateY(0) scale(1); }
+    }
+    .trinket.activated .icon {
+      animation: iconSpin 0.5s;
+    }
+    @keyframes iconSpin {
+      0%   { transform: rotate(0) scale(1); }
+      50%  { transform: rotate(360deg) scale(1.3); }
+      100% { transform: rotate(720deg) scale(1); }
+    }
+
+    /* Dice area */
+    .dice-area {
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
+      gap: 16px;
+      padding: 24px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .die {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(160deg, #fff 0%, #d8d4ff 100%);
+      color: #1a0a3a;
+      border-radius: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 4rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #6c5dbf, 0 8px 16px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+      position: relative;
+    }
+    .die:active { transform: translateY(2px); box-shadow: 0 4px 0 #6c5dbf, 0 5px 8px rgba(0, 0, 0, 0.4); }
+    .die.locked {
+      background: linear-gradient(160deg, var(--gold) 0%, #d99c1f 100%);
+      box-shadow: 0 6px 0 #8b5a00, 0 0 20px rgba(255, 210, 74, 0.6);
+      color: #2a1500;
+    }
+    .die.locked::after {
+      content: "🔒";
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      font-size: 1.1rem;
+      background: var(--bg-card);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .die.rolling { animation: dieRoll 0.5s ease-out; }
+    @keyframes dieRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(360deg) scale(1.15); }
+      100% { transform: rotate(720deg) scale(1); }
+    }
+
+    /* Hand display */
+    .hand-display {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 8px;
+      align-items: center;
     }
-    h1 { color: #d4a574; font-size: 2.5rem; }
-    .clock { font-size: 1.5rem; color: #7eb8da; font-variant-numeric: tabular-nums; }
-    .counter { display: flex; align-items: center; gap: 16px; }
-    #count { font-size: 2rem; color: #d4a574; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: center; }
-    #counter-btn {
-      background: #2a2a4a; color: #7eb8da; border: 1px solid #7eb8da;
-      padding: 8px 20px; border-radius: 6px; font-size: 1rem; cursor: pointer;
-      transition: background 0.2s;
+    .hand-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
     }
-    #counter-btn:hover { background: #3a3a5a; }
-    .footer { font-size: 0.85rem; color: #888; }
+    .hand-name.high { color: var(--text-dim); }
+    .hand-name.pair { color: var(--cyan); }
+    .hand-name.straight { color: var(--green); }
+    .hand-name.three { color: var(--pink); text-shadow: 0 0 12px var(--pink); }
+    .formula {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    .formula .base { color: var(--cyan); font-size: 1.6rem; min-width: 2.5ch; text-align: right; }
+    .formula .mult { color: var(--pink); font-size: 1.6rem; min-width: 2.5ch; text-align: right; }
+    .formula .op { color: var(--text-dim); font-size: 1.3rem; }
+    .formula .total { color: var(--gold); font-size: 2rem; min-width: 4ch; text-align: right; text-shadow: 0 0 8px rgba(255, 210, 74, 0.5); }
+
+    /* Actions */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      padding: 16px 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
+      letter-spacing: 0.05em;
+      font-family: inherit;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(180deg, var(--cyan), #1a9fc0);
+      color: #001828;
+      box-shadow: 0 4px 0 #0a5e76, 0 0 20px rgba(75, 230, 255, 0.4);
+    }
+    .btn.primary:active:not(:disabled) { box-shadow: 0 2px 0 #0a5e76; }
+    .btn.secondary {
+      background: linear-gradient(180deg, var(--pink), #c01a6b);
+      color: #fff;
+      box-shadow: 0 4px 0 #6e0a3d, 0 0 20px rgba(255, 61, 139, 0.4);
+    }
+    .btn.secondary:active:not(:disabled) { box-shadow: 0 2px 0 #6e0a3d; }
+
+    .hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: -6px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 0, 16, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+      animation: fadeIn 0.3s;
+    }
+    .modal-overlay.hidden { display: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: linear-gradient(160deg, var(--bg-card), var(--bg-elev));
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 0 40px rgba(255, 210, 74, 0.4);
+      animation: modalPop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal h2 {
+      font-size: 1.6rem;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 8px;
+      text-shadow: 0 0 16px rgba(255, 210, 74, 0.6);
+    }
+    .modal h2.victory { color: var(--green); text-shadow: 0 0 16px var(--green); }
+    .modal h2.defeat { color: var(--red); text-shadow: 0 0 16px var(--red); }
+    .modal .sub {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    @media (min-width: 480px) { .shop-grid { grid-template-columns: repeat(3, 1fr); } }
+    .shop-card {
+      background: linear-gradient(160deg, var(--bg-elev), var(--bg-card));
+      border: 1.5px solid var(--cat-color, var(--cyan));
+      border-radius: 10px;
+      padding: 32px 10px 12px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 12px var(--cat-glow, rgba(75, 230, 255, 0.3));
+    }
+    .shop-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top, var(--cat-color, var(--cyan)) 0%, transparent 60%);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    .shop-card:hover { transform: translateY(-4px); box-shadow: 0 6px 24px var(--cat-glow, rgba(75, 230, 255, 0.6)); }
+    .shop-card.cat-base    { --cat-color: #4be6ff; --cat-glow: rgba(75, 230, 255, 0.5); }
+    .shop-card.cat-mult    { --cat-color: #ff3d8b; --cat-glow: rgba(255, 61, 139, 0.5); }
+    .shop-card.cat-multx   { --cat-color: #c084ff; --cat-glow: rgba(192, 132, 255, 0.55); }
+    .shop-card.cat-exp     { --cat-color: #ffd24a; --cat-glow: rgba(255, 210, 74, 0.55); }
+    .shop-card.cat-passive { --cat-color: #6bff8e; --cat-glow: rgba(107, 255, 142, 0.45); }
+    .shop-card .chip {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 0.6rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: var(--cat-color);
+      color: #0a0420;
+    }
+    .shop-card .icon {
+      font-size: 2.4rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 8px var(--cat-glow));
+    }
+    .shop-card .name { font-weight: 800; color: var(--text); font-size: 0.95rem; }
+    .shop-card .badge {
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 3px 12px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.4);
+      color: var(--cat-color);
+      border: 1px solid var(--cat-color);
+      text-shadow: 0 0 8px var(--cat-glow);
+      letter-spacing: 0.04em;
+    }
+    .shop-card .desc { font-size: 0.75rem; color: var(--text-dim); line-height: 1.4; padding: 0 4px; }
+    .shop-card .trigger {
+      font-size: 0.7rem;
+      color: var(--cat-color);
+      opacity: 0.85;
+      letter-spacing: 0.04em;
+    }
+    .shop-card .rarity-chip {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.6rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    /* ショップカードのレアリティ */
+    .shop-card.rarity-rare {
+      border-width: 2px;
+      box-shadow: 0 0 16px var(--cat-glow), 0 0 6px rgba(75, 230, 255, 0.4) inset;
+    }
+    .shop-card.rarity-rare::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
+      background-size: 200% 100%;
+      animation: rareShine 2.5s linear infinite;
+    }
+    .shop-card.rarity-legendary {
+      background:
+        linear-gradient(160deg, var(--bg-elev), var(--bg-card)) padding-box,
+        linear-gradient(45deg, #ffd24a, #ff3d8b, #c084ff, #4be6ff, #ffd24a, #ff3d8b) border-box;
+      background-size: auto, 300% 300%;
+      border: 3px solid transparent;
+      box-shadow: 0 0 28px rgba(255, 210, 74, 0.7), 0 0 56px rgba(255, 61, 139, 0.4);
+      animation: legendaryBorder 3s linear infinite;
+    }
+    .shop-card.rarity-legendary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(255, 210, 74, 0.22) 0%, transparent 70%);
+      animation: legendaryPulse 2s ease-in-out infinite;
+    }
+    .shop-card.rarity-legendary .icon {
+      animation: legendaryIcon 3s ease-in-out infinite;
+    }
+    .shop-card.rarity-legendary:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+    .shop-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .reroll-btn, .continue-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
+    }
+    .reroll-btn {
+      background: linear-gradient(180deg, #4be6ff, #1a9fc0);
+      color: #001828;
+      border: none;
+      box-shadow: 0 3px 0 #0a5e76, 0 0 12px rgba(75, 230, 255, 0.4);
+    }
+    .reroll-btn .cost { font-weight: 900; color: #ffd24a; margin-left: 4px; }
+    .reroll-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .reroll-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0a5e76; }
+    .continue-btn {
+      background: linear-gradient(180deg, #ffd24a, #c89c1d);
+      color: #2a1500;
+      border: none;
+      box-shadow: 0 3px 0 #8b6610, 0 0 12px rgba(255, 210, 74, 0.4);
+    }
+    .continue-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8b6610; }
+    .skip-btn {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .skip-btn:hover { color: var(--text); border-color: var(--text-dim); }
+
+    /* 価格表示 */
+    .shop-card .price {
+      margin-top: 4px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffd24a, #c89c1d);
+      color: #2a1500;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      letter-spacing: 0.04em;
+    }
+    .shop-card .price.cant {
+      background: linear-gradient(180deg, #555, #333);
+      color: #999;
+      box-shadow: none;
+    }
+    .shop-card.disabled {
+      opacity: 0.55;
+      filter: grayscale(40%);
+      cursor: not-allowed;
+    }
+    .shop-card.disabled:hover { transform: none; }
+
+    /* 報酬グリッド */
+    .reward-grid {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+    .reward-grid > div {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-dim);
+    }
+    .reward-grid > div b { color: var(--gold); font-variant-numeric: tabular-nums; }
+    .reward-grid .reward-total {
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      margin-top: 4px;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .reward-grid .reward-total b { font-size: 1.1rem; text-shadow: 0 0 8px rgba(255,210,74,0.5); }
+
+    .coins-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, rgba(255,210,74,0.15), rgba(255,210,74,0.05));
+      border: 1px solid rgba(255,210,74,0.4);
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+    }
+    .coins-bar .coin-label { color: var(--text-dim); font-size: 0.85rem; }
+    .coins-bar .coin-value { color: var(--gold); font-weight: 800; font-size: 1.2rem; text-shadow: 0 0 8px rgba(255,210,74,0.5); font-variant-numeric: tabular-nums; }
+
+    .empty-shop {
+      text-align: center;
+      color: var(--text-dim);
+      padding: 30px;
+      font-size: 0.9rem;
+    }
+
+    /* ===== OVERKILLバナー ===== */
+    .overkill-banner {
+      position: fixed;
+      left: 50%;
+      top: 25%;
+      transform: translate(-50%, -50%) scale(0.3);
+      font-size: clamp(2.8rem, 11vw, 7rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      z-index: 70;
+      white-space: nowrap;
+      background: var(--ok-grad);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 20px #ffd24a) drop-shadow(0 0 8px #ff3d8b);
+      animation: overkillPop 2.2s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, gradientFlow 2.2s linear;
+      text-shadow: 0 0 30px rgba(255,255,255,0.5);
+    }
+    @keyframes overkillPop {
+      0%   { transform: translate(-50%, -50%) scale(0.1) rotate(-20deg); opacity: 0; }
+      12%  { transform: translate(-50%, -50%) scale(1.6) rotate(4deg); opacity: 1; }
+      22%  { transform: translate(-50%, -50%) scale(1.1) rotate(-2deg); }
+      30%  { transform: translate(-50%, -50%) scale(1.25) rotate(0); }
+      80%  { transform: translate(-50%, -50%) scale(1.25) rotate(0); opacity: 1; }
+      100% { transform: translate(-50%, -90%) scale(0.6); opacity: 0; }
+    }
+    .overkill-banner.mult-5 {
+      filter: drop-shadow(0 0 36px #fff) drop-shadow(0 0 18px #ffd24a) drop-shadow(0 0 8px #ff3d8b);
+    }
+
+    /* ランクバッジ（モーダル内） */
+    .rank-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      margin: 6px auto;
+      border-radius: 20px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      font-size: 0.95rem;
+      align-self: center;
+      width: fit-content;
+    }
+    .rank-mult-1 { background: rgba(107, 255, 142, 0.15); color: #6bff8e; border: 1px solid #6bff8e; }
+    .rank-mult-2 { background: rgba(75, 230, 255, 0.15); color: #4be6ff; border: 1px solid #4be6ff; }
+    .rank-mult-3 { background: linear-gradient(90deg, #ff3d8b, #ffd24a); color: #1a0033; }
+    .rank-mult-4 { background: linear-gradient(90deg, #ffd24a, #ff3d8b, #c084ff); color: #1a0033; box-shadow: 0 0 16px rgba(255,61,139,0.5); }
+    .rank-mult-5 {
+      background: linear-gradient(90deg, #fff, #ffd24a, #ff3d8b, #c084ff, #4be6ff, #fff);
+      background-size: 200% 100%;
+      color: #1a0033;
+      box-shadow: 0 0 24px rgba(255, 210, 74, 0.7);
+      animation: rankGod 2s linear infinite;
+    }
+    @keyframes rankGod {
+      0% { background-position: 0% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .modal h2 + .rank-badge { display: block; margin: 8px auto; }
+
+    .restart-btn {
+      display: block;
+      margin: 16px auto 0;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(180deg, var(--gold), #c89c1d);
+      color: #2a1500;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 0 #8b6610;
+    }
+    .restart-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8b6610; }
+
+    /* Score popup */
+    .score-popup {
+      position: fixed;
+      pointer-events: none;
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 16px var(--gold), 0 0 4px #fff;
+      animation: scorePop 1.2s ease-out forwards;
+      z-index: 50;
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes scorePop {
+      0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+      20% { transform: translate(-50%, -20px) scale(1.3); opacity: 1; }
+      100% { transform: translate(-50%, -120px) scale(1); opacity: 0; }
+    }
+
+    /* Shake */
+    .shake { animation: shake 0.4s; }
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 2px); }
+      40% { transform: translate(6px, -2px); }
+      60% { transform: translate(-4px, 1px); }
+      80% { transform: translate(4px, -1px); }
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 8px;
+    }
+
+    /* ===== 役名ポップアップ ===== */
+    .hand-popup {
+      position: fixed;
+      left: 50%;
+      top: 35%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(2.4rem, 8vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      z-index: 60;
+      animation: handPop 1.4s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .hand-popup .sub {
+      display: block;
+      font-size: 0.45em;
+      letter-spacing: 0.3em;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+    @keyframes handPop {
+      0%   { transform: translate(-50%, -50%) scale(0.2) rotate(-8deg); opacity: 0; }
+      18%  { transform: translate(-50%, -50%) scale(1.4) rotate(2deg);  opacity: 1; }
+      28%  { transform: translate(-50%, -50%) scale(1) rotate(0); }
+      75%  { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+      100% { transform: translate(-50%, -90%) scale(0.7); opacity: 0; }
+    }
+    .hand-popup.tier-0 { color: #c0b8d8; text-shadow: 0 0 8px rgba(160,150,200,0.4); }
+    .hand-popup.tier-1 { color: var(--cyan); text-shadow: 0 0 16px var(--cyan), 0 0 4px #fff; }
+    .hand-popup.tier-2 { color: var(--green); text-shadow: 0 0 24px var(--green), 0 0 6px #fff; }
+    .hand-popup.tier-3 {
+      color: var(--pink);
+      text-shadow: 0 0 28px var(--pink), 0 0 10px var(--gold), 0 0 4px #fff;
+    }
+    .hand-popup.tier-4 {
+      background: linear-gradient(90deg, var(--gold), var(--pink), var(--cyan), var(--gold));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px var(--gold)) drop-shadow(0 0 6px var(--pink));
+      animation: handPop 1.4s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, gradientFlow 1.4s linear;
+    }
+    .hand-popup.tier-5 {
+      background: linear-gradient(90deg, #fff, var(--gold), #fff, var(--pink), #fff);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 30px var(--gold)) drop-shadow(0 0 12px var(--pink)) drop-shadow(0 0 6px var(--cyan));
+      animation: handPopBig 1.6s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, gradientFlow 1.6s linear;
+    }
+    @keyframes gradientFlow {
+      from { background-position: 0% 0%; }
+      to   { background-position: 300% 0%; }
+    }
+    @keyframes handPopBig {
+      0%   { transform: translate(-50%, -50%) scale(0.1) rotate(-15deg); opacity: 0; }
+      15%  { transform: translate(-50%, -50%) scale(1.8) rotate(3deg);  opacity: 1; }
+      25%  { transform: translate(-50%, -50%) scale(1.2) rotate(-1deg); }
+      35%  { transform: translate(-50%, -50%) scale(1.3) rotate(0); }
+      80%  { transform: translate(-50%, -50%) scale(1.3) rotate(0); opacity: 1; }
+      100% { transform: translate(-50%, -90%) scale(0.7); opacity: 0; }
+    }
+
+    /* ===== 画面フラッシュ ===== */
+    .screen-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      animation: flashAnim 0.55s ease-out;
+    }
+    @keyframes flashAnim {
+      0%   { opacity: 0; }
+      15%  { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+    .screen-flash.subtle { animation-duration: 0.3s; }
+    .screen-flash.strong { animation-duration: 0.85s; }
+
+    /* ===== パーティクル ===== */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      z-index: 55;
+      animation: particleFly var(--p-dur, 1.2s) ease-out forwards;
+    }
+    @keyframes particleFly {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--p-tx), var(--p-ty)) scale(0.2); opacity: 0; }
+    }
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      width: 10px;
+      height: 16px;
+      z-index: 55;
+      animation: confettiFall var(--c-dur, 2.4s) cubic-bezier(0.4, 0, 0.6, 1) forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translate(0, 0) rotate(0); opacity: 1; }
+      100% { transform: translate(var(--c-tx), var(--c-ty)) rotate(var(--c-rot)); opacity: 0; }
+    }
+
+    /* ===== ダイスバウンス・パルス ===== */
+    .die.bounce { animation: dieBounce 0.5s; }
+    @keyframes dieBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30%      { transform: translateY(-22px) scale(1.15); }
+      60%      { transform: translateY(0) scale(0.95); }
+    }
+    .die.epic {
+      animation: dieEpic 0.9s;
+      box-shadow: 0 6px 0 #6c5dbf, 0 0 40px var(--gold), 0 0 80px var(--pink);
+    }
+    @keyframes dieEpic {
+      0%, 100% { transform: rotate(0) scale(1); }
+      25%      { transform: rotate(-15deg) scale(1.25); }
+      50%      { transform: rotate(15deg) scale(1.25); }
+      75%      { transform: rotate(-10deg) scale(1.15); }
+    }
+
+    /* スコア表示の発光 */
+    .formula .total.epic {
+      animation: totalPulse 0.8s;
+    }
+    @keyframes totalPulse {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 8px rgba(255, 210, 74, 0.5); }
+      30%      { transform: scale(1.4); text-shadow: 0 0 30px var(--gold), 0 0 60px var(--pink), 0 0 4px #fff; }
+    }
+
+    /* ===== ミュートボタン ===== */
+    .mute-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 10;
+      transition: color 0.2s, background 0.2s;
+    }
+    .mute-btn:hover { color: var(--text); background: rgba(0, 0, 0, 0.6); }
+
+    /* ===== トリンケット差分ポップ ===== */
+    .delta-pop {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.1rem;
+      font-weight: 900;
+      z-index: 56;
+      animation: deltaPop 0.9s ease-out forwards;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .delta-pop.cat-base    { color: #4be6ff; text-shadow: 0 0 10px #4be6ff, 0 0 4px #fff; }
+    .delta-pop.cat-mult    { color: #ff3d8b; text-shadow: 0 0 10px #ff3d8b, 0 0 4px #fff; }
+    .delta-pop.cat-multx   { color: #c084ff; text-shadow: 0 0 10px #c084ff, 0 0 4px #fff; }
+    .delta-pop.cat-exp     { color: #ffd24a; text-shadow: 0 0 10px #ffd24a, 0 0 4px #fff; }
+    .delta-pop.cat-passive { color: #6bff8e; text-shadow: 0 0 10px #6bff8e, 0 0 4px #fff; }
+    @keyframes deltaPop {
+      0%   { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+      25%  { transform: translate(-50%, -14px) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -54px) scale(0.9); opacity: 0; }
+    }
+
+    /* ===== スマホ最適化 ===== */
+    @media (max-width: 540px) {
+      #game { gap: 10px; }
+      .boss-panel {
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        padding: 8px 12px;
+        gap: 8px 10px;
+      }
+      .boss-portrait { font-size: 2.2rem; grid-row: 1 / 3; }
+      .boss-name-line { font-size: 0.95rem; }
+      .boss-title-line { font-size: 0.65rem; }
+      .boss-gimmick-line { font-size: 0.66rem; }
+      .boss-hp {
+        grid-column: 2 / 3;
+        grid-row: 2 / 3;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        width: 100%;
+      }
+      .boss-hp-label { font-size: 0.55rem; }
+      .boss-hp-bar { flex: 1; height: 6px; }
+
+      .hud { padding: 8px 10px; gap: 6px; }
+      .hud-label { font-size: 0.62rem; }
+      .hud-value { font-size: 1.05rem; }
+      .hud-item { padding: 3px 2px; }
+
+      .dice-area { padding: 16px 8px; gap: 12px; }
+      .die {
+        width: 72px;
+        height: 72px;
+        font-size: 3.2rem;
+        border-radius: 12px;
+      }
+
+      .formula .base, .formula .mult { font-size: 1.3rem; }
+      .formula .total { font-size: 1.7rem; }
+      .hand-name { font-size: 1.05rem; }
+
+      .btn { padding: 14px 10px; font-size: 0.95rem; }
+
+      .trinkets { min-height: 116px; padding: 8px; gap: 8px; }
+      .trinket { width: 110px; padding: 26px 6px 8px; }
+      .trinket .icon { font-size: 1.7rem; }
+      .trinket .name { font-size: 0.72rem; }
+      .trinket .badge { font-size: 0.78rem; padding: 1px 8px; }
+      .trinket .trigger { font-size: 0.6rem; }
+
+      .modal {
+        padding: 16px 14px;
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .modal h2 { font-size: 1.3rem; }
+      .boss-entrance .boss-portrait-huge { font-size: 5rem; margin: 8px 0; }
+      .boss-entrance .boss-name-huge { font-size: 1.4rem; }
+      .boss-entrance .boss-quote-huge { font-size: 0.85rem; padding: 8px; margin: 10px 4px; }
+      .boss-entrance .boss-gimmick-huge { font-size: 0.8rem; padding: 6px; }
+      .engage-btn { padding: 12px 24px; font-size: 0.95rem; }
+
+      .shop-grid { grid-template-columns: 1fr; gap: 8px; }
+      .shop-card { padding: 26px 10px 10px; }
+
+      .reroll-btn, .continue-btn { padding: 10px 14px; font-size: 0.85rem; }
+      .reward-grid { font-size: 0.78rem; padding: 8px 10px; }
+
+      .mute-btn { width: 32px; height: 32px; top: 8px; right: 8px; }
+    }
+
+    @media (max-width: 360px) {
+      .die { width: 64px; height: 64px; font-size: 2.8rem; }
+      .trinket { width: 100px; }
+    }
+
+    /* 横スクロール領域の慣性 */
+    .trinkets { -webkit-overflow-scrolling: touch; }
+
+    /* ===== コンボカウンター ===== */
+    .combo-counter {
+      position: fixed;
+      top: 14%;
+      right: 16px;
+      pointer-events: none;
+      z-index: 65;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #ffd24a;
+      text-shadow: 0 0 12px #ffd24a, 0 0 4px #fff;
+      font-variant-numeric: tabular-nums;
+      transition: opacity 0.3s;
+    }
+    .combo-counter.pulse {
+      animation: comboPulse 0.4s ease-out;
+    }
+    @keyframes comboPulse {
+      0%   { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+      40%  { transform: scale(1.4) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    /* ===== マイルストーン ===== */
+    .milestone {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(3rem, 12vw, 8rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      z-index: 75;
+      animation: milestonePop 1.4s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes milestonePop {
+      0%   { transform: translate(-50%, -50%) scale(0.1); opacity: 0; }
+      15%  { transform: translate(-50%, -50%) scale(1.6); opacity: 1; }
+      30%  { transform: translate(-50%, -50%) scale(1.2); }
+      80%  { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -150%) scale(0.8); opacity: 0; }
+    }
+
+    /* ===== 背景パルス ===== */
+    body.flash-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 30%, var(--flash-color, var(--gold)) 100%);
+      opacity: 0;
+      animation: bgPulse 1s ease-out;
+      z-index: 1;
+    }
+    @keyframes bgPulse {
+      0%   { opacity: 0; }
+      30%  { opacity: 0.4; }
+      100% { opacity: 0; }
+    }
   </style>
 </head>
 <body>
-  <h1>Hello World from monogatari-it-dept!</h1>
-  <div class="clock" id="clock"></div>
-  <div class="counter">
-    <span id="count">0</span>
-    <button id="counter-btn">カウント +1</button>
-  </div>
-  <div class="footer">Built with Claude Code</div>
-  <script>
-    function tick() {
-      document.getElementById('clock').textContent = new Date().toLocaleString('ja-JP');
-    }
-    tick();
-    setInterval(tick, 1000);
+  <div id="game">
+    <div class="boss-panel" id="boss-panel">
+      <div class="boss-portrait" id="boss-portrait">👹</div>
+      <div class="boss-info">
+        <div class="boss-tag">⚔ ANTE BOSS</div>
+        <div class="boss-name-line" id="boss-name">平 凡介</div>
+        <div class="boss-title-line" id="boss-title">一般社員</div>
+        <div class="boss-gimmick-line" id="boss-gimmick">— 平社員 —</div>
+      </div>
+      <div class="boss-hp">
+        <div class="boss-hp-label">HP</div>
+        <div class="boss-hp-bar"><div class="boss-hp-fill" id="boss-hp-fill"></div></div>
+      </div>
+    </div>
 
-    let count = 0;
-    document.getElementById('counter-btn').addEventListener('click', () => {
-      count++;
-      document.getElementById('count').textContent = count;
+    <div class="hud" style="position: relative;">
+      <button class="mute-btn" id="mute-btn" title="サウンド ON/OFF">🔊</button>
+      <div class="hud-item">
+        <div class="hud-label">アンティ</div>
+        <div class="hud-value ante" id="hud-ante">1 / 10</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">ノルマ</div>
+        <div class="hud-value target" id="hud-target">100</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">スコア</div>
+        <div class="hud-value score" id="hud-score">0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">残ターン</div>
+        <div class="hud-value turns" id="hud-turns">4</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">残ロール</div>
+        <div class="hud-value rolls" id="hud-rolls">3</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">所持金</div>
+        <div class="hud-value coins" id="hud-coins">4G</div>
+      </div>
+      <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+    </div>
+
+    <div class="trinkets" id="trinkets"></div>
+
+    <div class="dice-area" id="dice-area">
+      <div class="die" data-idx="0">⚀</div>
+      <div class="die" data-idx="1">⚀</div>
+      <div class="die" data-idx="2">⚀</div>
+    </div>
+
+    <div class="hand-display">
+      <div class="hand-name" id="hand-name">ダイスを振ろう</div>
+      <div class="formula">
+        <span class="base" id="f-base">0</span>
+        <span class="op">×</span>
+        <span class="mult" id="f-mult">1</span>
+        <span class="op">=</span>
+        <span class="total" id="f-total">0</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="roll-btn">🎲 振る (3)</button>
+      <button class="btn secondary" id="play-btn" disabled>⚡ 確定</button>
+    </div>
+    <div class="hint" id="hint">ダイスをクリックでロック / 残ロール3回</div>
+
+    <div class="footer">Dice Inflation v1.0 — Built with Claude Code</div>
+  </div>
+
+  <div class="modal-overlay hidden" id="modal">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <script>
+    // ============== 定数 ==============
+    const DIE_FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    const TARGETS = [80, 200, 500, 1200, 3000, 7000, 15000, 35000, 80000, 180000];
+    const TURNS_PER_ANTE = 4;
+    const ROLLS_PER_TURN = 3;
+
+    const CAT_META = {
+      base:    { label: 'BASE',  color: '#4be6ff' },
+      mult:    { label: 'MULT+', color: '#ff3d8b' },
+      multx:   { label: 'MULT×', color: '#c084ff' },
+      exp:     { label: 'EXP',   color: '#ffd24a' },
+      passive: { label: 'AUX',   color: '#6bff8e' },
+    };
+
+    const BOSSES = [
+      {
+        ante: 1, name: '平 凡介', title: '一般社員', icon: '👤', color: '#7d8db8',
+        quote: '報・連・相を…怠るなよ…',
+        deathQuote: 'すみません…有給取ります…',
+        gimmick: {}, gimmickLabel: '— 平社員 —',
+      },
+      {
+        ante: 2, name: '気鋭 突進', title: 'リーダー / 主任', icon: '💪', color: '#5fc77a',
+        quote: '俺について来い！夜中の3時までな！',
+        deathQuote: 'ち…昇進したばかりに…',
+        gimmick: { rollsMod: -1 },
+        gimmickLabel: '⚡ 報告書追加 (振り直し −1)',
+      },
+      {
+        ante: 3, name: '鬼塚 シフト夫', title: '店長', icon: '😡', color: '#e64c4c',
+        quote: 'シフト埋めとけ。今すぐだ',
+        deathQuote: 'ワンオペが…崩壊する…',
+        gimmick: { turnsMod: -1 },
+        gimmickLabel: '⚡ シフト圧迫 (ターン −1)',
+      },
+      {
+        ante: 4, name: '巡見 数字夫', title: 'エリアマネジャー', icon: '📊', color: '#4be6ff',
+        quote: '数字が落ちてるぞ。説明しろ',
+        deathQuote: '達成率が…達成率が……',
+        gimmick: { targetMul: 1.25 },
+        gimmickLabel: '⚡ ノルマ上方修正 +25%',
+      },
+      {
+        ante: 5, name: '派閥 縦割', title: 'ブロック長', icon: '🏢', color: '#a06be6',
+        quote: 'うちのブロックは…違うんだ',
+        deathQuote: '派閥が…崩れる…',
+        gimmick: { targetMul: 1.35 },
+        gimmickLabel: '⚡ 縦割り圧 +35%',
+      },
+      {
+        ante: 6, name: '経営 横文夫', title: '事業部長', icon: '📈', color: '#7d5bff',
+        quote: 'シナジー！PDCA！アジャイル！',
+        deathQuote: 'KPIが…未達…だと…！？',
+        gimmick: { turnsMod: -1, targetMul: 1.25 },
+        gimmickLabel: '⚡ KPI圧 (ターン −1 / ノルマ +25%)',
+      },
+      {
+        ante: 7, name: '株価 配当太', title: '執行役員', icon: '💼', color: '#ffd24a',
+        quote: '数字、それだけだ',
+        deathQuote: 'ストック・オプションが……',
+        gimmick: { targetMul: 1.45 },
+        gimmickLabel: '⚡ 株主圧 +45%',
+      },
+      {
+        ante: 8, name: '政治 老獪', title: '常務執行役員', icon: '🎩', color: '#c89c1d',
+        quote: '上に取り入る術を…知らんようだな',
+        deathQuote: '年金が…年金が……',
+        gimmick: { turnsMod: -1, targetMul: 1.4 },
+        gimmickLabel: '⚡ 社内政治 (ターン −1 / ノルマ +40%)',
+      },
+      {
+        ante: 9, name: '経営 大鉈', title: '取締役', icon: '⚖️', color: '#9d2222',
+        quote: '無能は…リストラだ',
+        deathQuote: '私を切るとは…生意気な…',
+        gimmick: { turnsMod: -1, rollsMod: -1, targetMul: 1.4 },
+        gimmickLabel: '⚡ リストラ宣告 (ターン −1 / 振り直し −1 / ノルマ +40%)',
+      },
+      {
+        ante: 10, name: '絶対 君臨', title: '代表取締役 社長 (LAST BOSS)', icon: '👑', color: '#ff3d8b',
+        quote: '私が……会社……だ。文句、あるか？',
+        deathQuote: '組織は…私のもの……だった……',
+        gimmick: { turnsMod: -1, targetMul: 1.6 },
+        gimmickLabel: '⚡⚡ ワンマン経営 (ターン −1 / ノルマ +60%)',
+      },
+    ];
+
+    const MAX_ANTE = BOSSES.length;
+
+    function getBossGimmick(ante) {
+      return (BOSSES[ante - 1] && BOSSES[ante - 1].gimmick) || {};
+    }
+
+    const RARITY_META = {
+      common:    { label: 'COMMON',    color: '#9d8fc7', weight: 70, price: 4  },
+      rare:      { label: 'RARE',      color: '#4be6ff', weight: 25, price: 7  },
+      legendary: { label: 'LEGENDARY', color: '#ffd24a', weight: 5,  price: 12 },
+    };
+
+    const TRINKET_DEFS = [
+      // ===== COMMON =====
+      {
+        id: 'even-fan', name: '偶数ファン', icon: '⚖️', rarity: 'common',
+        cat: 'mult', badge: '+1', trigger: '偶数ごと',
+        desc: '偶数の目1つにつき Mult +1',
+        apply: (s, dice) => {
+          const n = dice.filter(d => d % 2 === 0).length;
+          if (n > 0) s._activated = true;
+          return { base: s.base, mult: s.mult + n };
+        }
+      },
+      {
+        id: 'odd-fan', name: '奇数ファン', icon: '🃏', rarity: 'common',
+        cat: 'base', badge: '+12', trigger: '奇数ごと',
+        desc: '奇数の目1つにつき Base +12',
+        apply: (s, dice) => {
+          const n = dice.filter(d => d % 2 === 1).length;
+          if (n > 0) s._activated = true;
+          return { base: s.base + n * 12, mult: s.mult };
+        }
+      },
+      {
+        id: 'six-power', name: 'シックスパワー', icon: '⚅', rarity: 'common',
+        cat: 'base', badge: '+25', trigger: '6ごと',
+        desc: '6 が出るたび Base +25',
+        apply: (s, dice) => {
+          const n = dice.filter(d => d === 6).length;
+          if (n > 0) s._activated = true;
+          return { base: s.base + n * 25, mult: s.mult };
+        }
+      },
+      {
+        id: 'one-chance', name: 'ワンチャンス', icon: '⚀', rarity: 'common',
+        cat: 'mult', badge: '+3', trigger: '1ごと',
+        desc: '1 が出るたび Mult +3',
+        apply: (s, dice) => {
+          const n = dice.filter(d => d === 1).length;
+          if (n > 0) s._activated = true;
+          return { base: s.base, mult: s.mult + n * 3 };
+        }
+      },
+      {
+        id: 'lucky-base', name: 'ラッキーベース', icon: '🍀', rarity: 'common',
+        cat: 'base', badge: '+30', trigger: '常時',
+        desc: '常に Base +30',
+        apply: (s) => {
+          s._activated = true;
+          return { base: s.base + 30, mult: s.mult };
+        }
+      },
+      {
+        id: 'rush', name: 'ラッシュ', icon: '⚡', rarity: 'common',
+        cat: 'passive', badge: 'Roll +1', trigger: 'パッシブ',
+        desc: '毎ターンの再ロール +1',
+        passive: true,
+        apply: (s) => s
+      },
+      {
+        id: 'extra-turn', name: 'タイムワープ', icon: '⏳', rarity: 'common',
+        cat: 'passive', badge: 'Turn +1', trigger: 'パッシブ',
+        desc: 'アンティ開始時のターン +1',
+        passive: true,
+        apply: (s) => s
+      },
+      {
+        id: 'pair-master', name: 'ペアの達人', icon: '👯', rarity: 'common',
+        cat: 'multx', badge: '×2', trigger: 'ペア時',
+        desc: 'ペアのとき Mult ×2',
+        apply: (s) => {
+          if (s.kind === 'pair') { s._activated = true; return { base: s.base, mult: s.mult * 2 }; }
+          return s;
+        }
+      },
+
+      // ===== RARE =====
+      {
+        id: 'compound-ring', name: '複利の指輪', icon: '💍', rarity: 'rare',
+        cat: 'multx', badge: '×1.5', trigger: '常時',
+        desc: 'Mult を ×1.5',
+        apply: (s) => {
+          s._activated = true;
+          return { base: s.base, mult: s.mult * 1.5 };
+        }
+      },
+      {
+        id: 'straight-king', name: 'ストレート王', icon: '👑', rarity: 'rare',
+        cat: 'base', badge: '+150', trigger: 'ストレート時',
+        desc: 'ストレートのとき Base +150',
+        apply: (s) => {
+          if (s.kind === 'straight') { s._activated = true; return { base: s.base + 150, mult: s.mult }; }
+          return s;
+        }
+      },
+      {
+        id: 'three-bomb', name: 'トリプル爆弾', icon: '💣', rarity: 'rare',
+        cat: 'mult', badge: '+30', trigger: '3カード時',
+        desc: 'スリーカードのとき Mult +30',
+        apply: (s) => {
+          if (s.kind === 'three') { s._activated = true; return { base: s.base, mult: s.mult + 30 }; }
+          return s;
+        }
+      },
+      {
+        id: 'exponential', name: '累乗器', icon: '🌀', rarity: 'rare',
+        cat: 'exp', badge: '^1.25', trigger: '常時',
+        desc: 'Mult を 1.25 乗',
+        apply: (s) => {
+          s._activated = true;
+          return { base: s.base, mult: Math.pow(Math.max(1, s.mult), 1.25) };
+        }
+      },
+      {
+        id: 'prime-amp', name: '素数増幅器', icon: '🔱', rarity: 'rare',
+        cat: 'multx', badge: '×3', trigger: '素数時',
+        desc: 'プライム/フィボナッチ/ジェネシス時 Mult ×3',
+        apply: (s) => {
+          if (s.kind === 'prime' || s.kind === 'fib' || s.kind === 'genesis') {
+            s._activated = true;
+            return { base: s.base, mult: s.mult * 3 };
+          }
+          return s;
+        }
+      },
+      {
+        id: 'royal-crown', name: 'ロイヤルクラウン', icon: '🏆', rarity: 'rare',
+        cat: 'multx', badge: '×4', trigger: 'ROYAL時',
+        desc: 'ROYAL (4-5-6) 時 Mult ×4',
+        apply: (s) => {
+          if (s.kind === 'royal') { s._activated = true; return { base: s.base, mult: s.mult * 4 }; }
+          return s;
+        }
+      },
+
+      // ===== LEGENDARY =====
+      {
+        id: 'divine-exponent', name: '神の指数', icon: '🌌', rarity: 'legendary',
+        cat: 'exp', badge: '^2', trigger: '常時',
+        desc: 'Mult を 2乗 (Mult²)',
+        apply: (s) => {
+          s._activated = true;
+          return { base: s.base, mult: Math.pow(Math.max(1, s.mult), 2) };
+        }
+      },
+      {
+        id: 'infinity', name: '無限大', icon: '♾️', rarity: 'legendary',
+        cat: 'multx', badge: '×3 / ×3', trigger: '常時',
+        desc: 'Base ×3 かつ Mult ×3',
+        apply: (s) => {
+          s._activated = true;
+          return { base: s.base * 3, mult: s.mult * 3 };
+        }
+      },
+      {
+        id: 'mythic-hand', name: '神話の役', icon: '🧬', rarity: 'legendary',
+        cat: 'multx', badge: 'Pair^2 / 3K^3', trigger: 'ペア・3カード時',
+        desc: 'ペア時 Mult²、スリーカード時 Mult³',
+        apply: (s) => {
+          if (s.kind === 'pair') {
+            s._activated = true;
+            return { base: s.base, mult: Math.pow(Math.max(1, s.mult), 2) };
+          }
+          if (s.kind === 'three') {
+            s._activated = true;
+            return { base: s.base, mult: Math.pow(Math.max(1, s.mult), 3) };
+          }
+          return s;
+        }
+      },
+      {
+        id: 'olympus', name: 'オリンポス', icon: '🏛️', rarity: 'legendary',
+        cat: 'passive', badge: 'Roll+2 Turn+1', trigger: 'パッシブ',
+        desc: '再ロール +2 / ターン +1',
+        passive: true,
+        apply: (s) => s
+      },
+      {
+        id: 'philosophers-stone', name: '賢者の石', icon: '🔮', rarity: 'legendary',
+        cat: 'exp', badge: 'Base+=Mult²', trigger: '常時',
+        desc: 'Base に Mult² を加算',
+        apply: (s) => {
+          s._activated = true;
+          return { base: s.base + Math.pow(Math.max(1, s.mult), 2), mult: s.mult };
+        }
+      },
+      {
+        id: 'six-throne', name: '六の玉座', icon: '👑', rarity: 'legendary',
+        cat: 'multx', badge: 'SIX FIRE ×10', trigger: 'SIXFIRE時',
+        desc: 'SIX FIRE 時 Mult ×10',
+        apply: (s) => {
+          if (s.kind === 'sixfire') { s._activated = true; return { base: s.base, mult: s.mult * 10 }; }
+          return s;
+        }
+      },
+    ];
+
+    // ============== ステート ==============
+    const STATE = {
+      ante: 1,
+      turnsLeft: TURNS_PER_ANTE,
+      rollsLeft: ROLLS_PER_TURN,
+      dice: [1, 1, 1],
+      locked: [false, false, false],
+      hasRolled: false,
+      anteScore: 0,
+      trinkets: [],
+      coins: 4,
+      shopOffer: [],
+      shopRerolls: 0,
+      bestScore: 0,
+      phase: 'ready', // ready | rolling | rolled | shopping | gameover | victory
+    };
+
+    // ============== ロジック ==============
+    function targetFor(ante) {
+      const base = TARGETS[ante - 1] ?? Math.floor(TARGETS[MAX_ANTE - 1] * Math.pow(3, ante - MAX_ANTE));
+      const g = getBossGimmick(ante);
+      return Math.floor(base * (g.targetMul || 1));
+    }
+
+    function evaluateHand(dice) {
+      const sorted = [...dice].sort((a, b) => a - b);
+      const [a, b, c] = sorted;
+      const sum = a + b + c;
+      const key = sorted.join(',');
+      const allSame = a === b && b === c;
+      const allEven = dice.every(d => d % 2 === 0);
+      const allOdd = dice.every(d => d % 2 === 1);
+      const isPair = a === b || b === c;
+      const isStraight = a + 1 === b && b + 1 === c;
+
+      // tier 5: 神域
+      if (key === '6,6,6')   return { name: 'SIX FIRE',     base: 400,           mult: 16, kind: 'sixfire',  tier: 5 };
+      if (key === '1,1,1')   return { name: 'ONE STORM',    base: 250,           mult: 12, kind: 'onestorm', tier: 5 };
+
+      // tier 4: 究極
+      if (key === '4,5,6')   return { name: 'ROYAL',        base: 220,           mult: 7,  kind: 'royal',    tier: 4 };
+      if (key === '1,2,3')   return { name: 'GENESIS',      base: 160,           mult: 7,  kind: 'genesis',  tier: 4 };
+      if (key === '2,3,5')   return { name: 'PRIME TRIO',   base: 200,           mult: 5,  kind: 'prime',    tier: 4 };
+      if (key === '1,1,2')   return { name: 'FIBONACCI',    base: 170,           mult: 5,  kind: 'fib',      tier: 4 };
+
+      // tier 3: 強力
+      if (allSame)           return { name: 'スリーカード', base: 150 + a * 10,  mult: 8,  kind: 'three',    tier: 3 };
+      if (isStraight)        return { name: 'ストレート',   base: 90 + sum * 2,  mult: 4,  kind: 'straight', tier: 3 };
+
+      // tier 2: 派閥
+      if (allEven)           return { name: '偶数の聖域',   base: 70 + sum * 2,  mult: 3,  kind: 'even',     tier: 2 };
+      if (allOdd)            return { name: '奇数の聖域',   base: 60 + sum * 2,  mult: 3,  kind: 'odd',      tier: 2 };
+      if (sum === 7)         return { name: 'LUCKY 7',      base: 77,            mult: 3,  kind: 'lucky7',   tier: 2 };
+      if (sum === 13)        return { name: 'UNLUCKY 13',   base: 130,           mult: 2,  kind: 'unlucky',  tier: 2 };
+
+      // tier 1: 基本
+      if (isPair) {
+        const pv = a === b ? a : b;
+        return { name: 'ワンペア', base: 30 + pv * 4, mult: 2, kind: 'pair', tier: 1 };
+      }
+      // tier 0
+      return { name: 'ハイカード', base: sum * 2, mult: 1, kind: 'high', tier: 0 };
+    }
+
+    function computeScore(dice, hand, animateTrinkets = false) {
+      let s = { base: hand.base, mult: hand.mult, kind: hand.kind, _activated: false };
+      const activated = [];
+      for (let i = 0; i < STATE.trinkets.length; i++) {
+        const t = STATE.trinkets[i];
+        if (t.passive) continue;
+        s._activated = false;
+        const r = t.apply(s, dice);
+        s.base = r.base;
+        s.mult = r.mult;
+        if (s._activated) activated.push(i);
+      }
+      const total = Math.floor(s.base * s.mult);
+      return { base: s.base, mult: s.mult, total, activated };
+    }
+
+    function getMaxRolls() {
+      let r = ROLLS_PER_TURN;
+      r += STATE.trinkets.filter(t => t.id === 'rush').length;
+      r += STATE.trinkets.filter(t => t.id === 'olympus').length * 2;
+      r += getBossGimmick(STATE.ante).rollsMod || 0;
+      return Math.max(1, r);
+    }
+    function getMaxTurns() {
+      let t = TURNS_PER_ANTE;
+      t += STATE.trinkets.filter(t2 => t2.id === 'extra-turn').length;
+      t += STATE.trinkets.filter(t2 => t2.id === 'olympus').length;
+      t += getBossGimmick(STATE.ante).turnsMod || 0;
+      return Math.max(1, t);
+    }
+
+    // ============== UI ==============
+    const $ = (id) => document.getElementById(id);
+    const dieEls = () => document.querySelectorAll('.die');
+
+    function updateDice() {
+      dieEls().forEach((el, i) => {
+        el.textContent = STATE.hasRolled ? DIE_FACES[STATE.dice[i]] : '?';
+        el.classList.toggle('locked', STATE.hasRolled && STATE.locked[i]);
+      });
+    }
+
+    function updateHandDisplay() {
+      const nameEl = $('hand-name');
+      if (!STATE.hasRolled) {
+        nameEl.textContent = 'ダイスを振ろう';
+        nameEl.className = 'hand-name';
+        $('f-base').textContent = '0';
+        $('f-mult').textContent = '1';
+        $('f-total').textContent = '0';
+        return;
+      }
+      const hand = evaluateHand(STATE.dice);
+      const result = computeScore(STATE.dice, hand);
+      nameEl.textContent = hand.name;
+      nameEl.className = 'hand-name ' + hand.kind;
+      $('f-base').textContent = formatNum(result.base);
+      $('f-mult').textContent = formatNum(result.mult);
+      $('f-total').textContent = formatNum(result.total);
+    }
+
+    function formatNum(n) {
+      if (!isFinite(n)) return '∞';
+      if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (Math.abs(n) >= 10000) return Math.floor(n).toLocaleString();
+      if (n % 1 === 0) return n.toLocaleString();
+      return n.toFixed(1);
+    }
+
+    function updateBossPanel() {
+      const boss = BOSSES[STATE.ante - 1];
+      if (!boss) return;
+      const panel = $('boss-panel');
+      panel.style.setProperty('--boss-color', boss.color);
+      $('boss-portrait').textContent = boss.icon;
+      $('boss-name').textContent = boss.name;
+      $('boss-title').textContent = boss.title;
+      $('boss-gimmick').textContent = boss.gimmickLabel;
+      // HP残量＝（ノルマ−現在スコア）/ ノルマ
+      const target = targetFor(STATE.ante);
+      const hpRatio = Math.max(0, 1 - STATE.anteScore / target);
+      $('boss-hp-fill').style.width = (hpRatio * 100) + '%';
+      panel.classList.toggle('boss-low', hpRatio > 0 && hpRatio < 0.25);
+      panel.classList.remove('boss-dead');
+    }
+
+    function showBossEntrance() {
+      const boss = BOSSES[STATE.ante - 1];
+      if (!boss) return;
+      SOUND.sfxBossEntrance();
+      // 画面フラッシュ（ボスカラー）
+      const flash = document.createElement('div');
+      flash.className = 'screen-flash strong';
+      flash.style.background = `radial-gradient(ellipse at center, ${boss.color}99 0%, transparent 70%)`;
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 850);
+
+      $('modal-content').style.setProperty('--boss-color', boss.color);
+      showModal(`
+        <div class="boss-entrance" style="--boss-color: ${boss.color};">
+          <div class="boss-tag-big">⚔ ANTE ${STATE.ante} BOSS ⚔</div>
+          <div class="boss-portrait-huge">${boss.icon}</div>
+          <div class="boss-name-huge">${boss.name}</div>
+          <div class="boss-title-huge">${boss.title}</div>
+          <div class="boss-quote-huge">"${boss.quote}"</div>
+          <div class="boss-gimmick-huge">${boss.gimmickLabel}</div>
+          <div style="text-align:center; color:var(--text-dim); font-size:0.78rem; margin-bottom:6px;">
+            ノルマ未達なら…<span style="color:#ff5555;">死</span>が待つ
+          </div>
+          <button class="engage-btn">⚔ 戦闘開始</button>
+        </div>
+      `);
+      document.querySelector('.engage-btn').addEventListener('click', hideModal);
+    }
+
+    function showDeathOverlay() {
+      const overlay = document.createElement('div');
+      overlay.className = 'death-overlay';
+      overlay.innerHTML = `
+        <svg class="glass-crack" viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="rgba(255,255,255,0.8)" stroke-width="0.18" fill="none" filter="drop-shadow(0 0 1px #fff)">
+            <line x1="50" y1="48" x2="0"   y2="10"/>
+            <line x1="50" y1="48" x2="20"  y2="0"/>
+            <line x1="50" y1="48" x2="100" y2="22"/>
+            <line x1="50" y1="48" x2="85"  y2="0"/>
+            <line x1="50" y1="48" x2="2"   y2="60"/>
+            <line x1="50" y1="48" x2="96"  y2="80"/>
+            <line x1="50" y1="48" x2="35"  y2="100"/>
+            <line x1="50" y1="48" x2="70"  y2="100"/>
+            <line x1="20" y1="20" x2="38"  y2="44"/>
+            <line x1="80" y1="22" x2="60"  y2="46"/>
+            <line x1="10" y1="55" x2="40"  y2="52"/>
+            <line x1="90" y1="78" x2="56"  y2="56"/>
+            <line x1="35" y1="98" x2="46"  y2="60"/>
+            <line x1="68" y1="98" x2="56"  y2="58"/>
+          </g>
+          <g stroke="rgba(255,255,255,0.4)" stroke-width="0.08" fill="none">
+            <line x1="50" y1="48" x2="12"  y2="36"/>
+            <line x1="50" y1="48" x2="62"  y2="6"/>
+            <line x1="50" y1="48" x2="92"  y2="40"/>
+          </g>
+        </svg>
+        <div class="death-text">YOU DIED</div>
+      `;
+      document.body.appendChild(overlay);
+      setTimeout(() => overlay.remove(), 2400);
+
+      document.body.classList.remove('death-shake');
+      void document.body.offsetWidth;
+      document.body.classList.add('death-shake');
+      setTimeout(() => document.body.classList.remove('death-shake'), 1800);
+    }
+
+    function showBossDefeated() {
+      $('boss-panel').classList.add('boss-dead');
+      const r = $('boss-portrait').getBoundingClientRect();
+      const boss = BOSSES[STATE.ante - 1];
+      spawnParticles(r.left + r.width/2, r.top + r.height/2, 60,
+        [boss.color, '#fff', '#ffd24a', '#ff3d8b']);
+      SOUND.sfxBossDefeated();
+    }
+
+    function updateHud() {
+      $('hud-ante').textContent = `${STATE.ante} / ${MAX_ANTE}`;
+      const target = targetFor(STATE.ante);
+      $('hud-target').textContent = formatNum(target);
+      $('hud-score').textContent = formatNum(STATE.anteScore);
+      $('hud-turns').textContent = STATE.turnsLeft;
+      $('hud-rolls').textContent = STATE.rollsLeft;
+      $('hud-coins').textContent = STATE.coins + 'G';
+      updateBossPanel();
+
+      const pct = Math.min(100, (STATE.anteScore / target) * 100);
+      const fill = $('progress');
+      fill.style.width = pct + '%';
+      fill.classList.toggle('cleared', STATE.anteScore >= target);
+
+      $('roll-btn').disabled = STATE.rollsLeft <= 0 || STATE.phase !== 'ready' && STATE.phase !== 'rolled';
+      $('roll-btn').textContent = `🎲 振る (${STATE.rollsLeft})`;
+      $('play-btn').disabled = !STATE.hasRolled;
+
+      $('hint').textContent = STATE.hasRolled
+        ? `ダイスをクリックでロック / 残ロール ${STATE.rollsLeft}`
+        : `残ターン ${STATE.turnsLeft} — ダイスを振ろう`;
+    }
+
+    // ============== ハプティック ==============
+    function haptic(pattern) {
+      if (!SOUND.enabled) return;
+      try { navigator.vibrate && navigator.vibrate(pattern); } catch {}
+    }
+
+    // ============== サウンド ==============
+    const SOUND = {
+      enabled: true,
+      ctx: null,
+      ensure() {
+        if (!this.ctx) {
+          try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+          catch { this.ctx = null; }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'sine', vol = 0.15, attack = 0.005) {
+        if (!this.enabled) return;
+        this.ensure();
+        if (!this.ctx) return;
+        const t0 = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0, t0);
+        gain.gain.linearRampToValueAtTime(vol, t0 + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+      },
+      sweep(f1, f2, dur, type = 'sawtooth', vol = 0.12) {
+        if (!this.enabled) return;
+        this.ensure();
+        if (!this.ctx) return;
+        const t0 = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, t0);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+        gain.gain.setValueAtTime(0, t0);
+        gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+      },
+      noise(dur, vol = 0.08, lp = 1200) {
+        if (!this.enabled) return;
+        this.ensure();
+        if (!this.ctx) return;
+        const t0 = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = lp;
+        const gain = this.ctx.createGain();
+        gain.gain.value = vol;
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(t0);
+      },
+      sfxRoll() { this.noise(0.18, 0.1, 1500); this.tone(180 + Math.random() * 80, 0.08, 'square', 0.05); },
+      sfxLock() { this.tone(880, 0.06, 'square', 0.08); },
+      sfxConfirm(tier) {
+        const base = [220, 262, 330, 392, 523, 659][Math.min(5, tier)];
+        this.tone(base, 0.12, 'triangle', 0.14);
+        setTimeout(() => this.tone(base * 1.5, 0.12, 'triangle', 0.12), 60);
+        if (tier >= 3) setTimeout(() => this.tone(base * 2, 0.18, 'triangle', 0.12), 120);
+        if (tier >= 4) setTimeout(() => this.tone(base * 3, 0.25, 'sawtooth', 0.1), 180);
+        if (tier >= 5) setTimeout(() => this.sweep(base * 4, base * 8, 0.4, 'sawtooth', 0.12), 240);
+      },
+      sfxTrinket(i) {
+        const f = 440 + (i % 8) * 110;
+        this.tone(f, 0.08, 'square', 0.07);
+      },
+      sfxScoreTick() { this.tone(1200 + Math.random() * 200, 0.04, 'square', 0.04); },
+      sfxClear() {
+        const notes = [523, 659, 784, 1047, 1319];
+        notes.forEach((n, i) => setTimeout(() => this.tone(n, 0.25, 'triangle', 0.14), i * 80));
+      },
+      sfxFail() { this.sweep(440, 80, 0.6, 'sawtooth', 0.16); },
+      sfxDeath() {
+        // 心電図停止音 → ノイズ → 低音ドローン
+        this.tone(1000, 0.6, 'sine', 0.18);
+        setTimeout(() => this.sweep(1000, 60, 1.2, 'sawtooth', 0.2), 300);
+        setTimeout(() => this.noise(0.6, 0.18, 600), 400);
+        setTimeout(() => this.tone(55, 1.5, 'sine', 0.15), 800);
+        setTimeout(() => this.tone(82, 1.2, 'sine', 0.1), 900);
+      },
+      sfxBossEntrance() {
+        this.sweep(60, 220, 0.8, 'sawtooth', 0.18);
+        setTimeout(() => this.tone(110, 0.4, 'square', 0.12), 400);
+        setTimeout(() => this.tone(165, 0.6, 'triangle', 0.14), 700);
+      },
+      sfxBossDefeated() {
+        // ボス断末魔
+        this.sweep(400, 80, 1.0, 'sawtooth', 0.18);
+        setTimeout(() => this.noise(0.4, 0.15, 800), 200);
+      },
+      sfxVictory() {
+        [523, 659, 784, 1047, 1319, 1568, 2093].forEach((n, i) =>
+          setTimeout(() => this.tone(n, 0.3, 'triangle', 0.15), i * 90));
+      },
+    };
+
+    // ============== 演出 ==============
+    function showHandPopup(hand) {
+      const el = document.createElement('div');
+      el.className = 'hand-popup tier-' + hand.tier;
+      const subText = hand.tier >= 4 ? '<span class="sub">' + hand.kind.toUpperCase() + '</span>' : '';
+      el.innerHTML = hand.name + subText;
+      document.body.appendChild(el);
+      const dur = hand.tier >= 5 ? 1600 : 1400;
+      setTimeout(() => el.remove(), dur);
+    }
+
+    const TIER_COLORS = {
+      0: '#9d8fc7',
+      1: '#4be6ff',
+      2: '#6bff8e',
+      3: '#ff3d8b',
+      4: '#ffd24a',
+      5: '#ffffff',
+    };
+
+    function screenFlash(tier) {
+      const el = document.createElement('div');
+      el.className = 'screen-flash' + (tier >= 4 ? ' strong' : tier <= 1 ? ' subtle' : '');
+      const color = TIER_COLORS[tier];
+      el.style.background = `radial-gradient(ellipse at center, ${color}66 0%, transparent 70%)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), tier >= 4 ? 850 : 550);
+
+      // 背景パルス
+      if (tier >= 3) {
+        document.body.style.setProperty('--flash-color', color);
+        document.body.classList.remove('flash-bg');
+        void document.body.offsetWidth;
+        document.body.classList.add('flash-bg');
+        setTimeout(() => document.body.classList.remove('flash-bg'), 1000);
+      }
+    }
+
+    function spawnParticles(x, y, count, colors) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 60 + Math.random() * 200;
+        const tx = Math.cos(ang) * dist;
+        const ty = Math.sin(ang) * dist;
+        const dur = 0.8 + Math.random() * 0.8;
+        const size = 6 + Math.random() * 10;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.background = colors[i % colors.length];
+        el.style.boxShadow = '0 0 12px ' + colors[i % colors.length];
+        el.style.setProperty('--p-tx', tx + 'px');
+        el.style.setProperty('--p-ty', ty + 'px');
+        el.style.setProperty('--p-dur', dur + 's');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000 + 50);
+      }
+    }
+
+    function spawnConfetti(count) {
+      const colors = ['#ff3d8b', '#4be6ff', '#ffd24a', '#6bff8e', '#fff', '#c084ff'];
+      const w = window.innerWidth;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        const x = Math.random() * w;
+        const tx = (Math.random() - 0.5) * 200;
+        const ty = window.innerHeight + 80;
+        const rot = (Math.random() * 1440 - 720) + 'deg';
+        const dur = 2 + Math.random() * 1.5;
+        el.style.left = x + 'px';
+        el.style.top = '-20px';
+        el.style.background = colors[i % colors.length];
+        el.style.setProperty('--c-tx', tx + 'px');
+        el.style.setProperty('--c-ty', ty + 'px');
+        el.style.setProperty('--c-rot', rot);
+        el.style.setProperty('--c-dur', dur + 's');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000 + 100);
+      }
+    }
+
+    function showDeltaPop(el, kind, text) {
+      const r = el.getBoundingClientRect();
+      const pop = document.createElement('div');
+      pop.className = 'delta-pop ' + kind;
+      pop.textContent = text;
+      pop.style.left = (r.left + r.width / 2) + 'px';
+      pop.style.top = (r.top - 4) + 'px';
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 950);
+    }
+
+    function showComboCounter(n) {
+      let el = document.getElementById('combo-counter');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'combo-counter';
+        el.className = 'combo-counter';
+        document.body.appendChild(el);
+      }
+      el.textContent = `COMBO ×${n}`;
+      el.classList.remove('pulse');
+      void el.offsetWidth;
+      el.classList.add('pulse');
+      // 大きさ・色をコンボ数で変化
+      const intensity = Math.min(1, n / 10);
+      el.style.fontSize = `${1.1 + intensity * 1.4}rem`;
+      el.style.filter = `drop-shadow(0 0 ${4 + intensity * 16}px #ffd24a)`;
+      // ピッチ上昇
+      SOUND.tone(440 + n * 80, 0.08, 'square', 0.08);
+
+      clearTimeout(el._fadeTimer);
+      el._fadeTimer = setTimeout(() => el.remove(), 1500);
+    }
+
+    function showMilestone(text, color) {
+      const el = document.createElement('div');
+      el.className = 'milestone';
+      el.textContent = text;
+      el.style.color = color;
+      el.style.textShadow = `0 0 20px ${color}, 0 0 6px #fff`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1400);
+    }
+
+    function checkMilestone(from, to) {
+      const milestones = [
+        { v: 1000,      text: '1K!',     color: '#4be6ff' },
+        { v: 10000,     text: '10K!',    color: '#6bff8e' },
+        { v: 100000,    text: '100K!',   color: '#ff3d8b' },
+        { v: 1000000,   text: '1M! 🌟',  color: '#ffd24a' },
+        { v: 10000000,  text: '10M! 💫', color: '#c084ff' },
+        { v: 100000000, text: '∞ GOD',   color: '#ffffff' },
+      ];
+      for (const m of milestones) {
+        if (from < m.v && to >= m.v) {
+          showMilestone(m.text, m.color);
+          screenFlash(4);
+          spawnConfetti(80);
+          return;
+        }
+      }
+    }
+
+    function renderTrinkets() {
+      const c = $('trinkets');
+      c.innerHTML = '';
+      STATE.trinkets.forEach((t, i) => {
+        const el = document.createElement('div');
+        const rarity = t.rarity || 'common';
+        el.className = `trinket cat-${t.cat} rarity-${rarity}`;
+        el.dataset.idx = i;
+        el.title = t.desc;
+        const meta = CAT_META[t.cat];
+        const rmeta = RARITY_META[rarity];
+        el.innerHTML = `
+          <div class="chip">${meta.label}</div>
+          <div class="rarity-chip rarity-${rarity}">${rmeta.label}</div>
+          <div class="icon">${t.icon}</div>
+          <div class="name">${t.name}</div>
+          <div class="badge">${t.badge}</div>
+          <div class="trigger">${t.trigger}</div>
+        `;
+        c.appendChild(el);
+      });
+    }
+
+    function flashTrinkets(indices) {
+      const els = document.querySelectorAll('.trinket');
+      indices.forEach((idx, k) => {
+        const el = els[idx];
+        if (!el) return;
+        setTimeout(() => {
+          el.classList.remove('activated');
+          void el.offsetWidth;
+          el.classList.add('activated');
+        }, k * 80);
+      });
+    }
+
+    function showScorePopup(text, x, y) {
+      const el = document.createElement('div');
+      el.className = 'score-popup';
+      el.textContent = text;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+
+    function shake(el) {
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    }
+
+    function animateNumber(el, from, to, duration = 700) {
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const e = 1 - Math.pow(1 - t, 3);
+        el.textContent = formatNum(from + (to - from) * e);
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    // ============== アクション ==============
+    function rollDice() {
+      if (STATE.rollsLeft <= 0) return;
+      if (!STATE.hasRolled) {
+        STATE.locked = [false, false, false];
+      }
+      STATE.rollsLeft--;
+      const els = dieEls();
+      els.forEach((el, i) => {
+        if (STATE.hasRolled && STATE.locked[i]) return;
+        STATE.dice[i] = 1 + Math.floor(Math.random() * 6);
+        el.classList.remove('rolling');
+        void el.offsetWidth;
+        el.classList.add('rolling');
+      });
+      SOUND.sfxRoll();
+      haptic(20);
+      STATE.hasRolled = true;
+      STATE.phase = 'rolled';
+      setTimeout(() => {
+        updateDice();
+        updateHandDisplay();
+        updateHud();
+      }, 50);
+    }
+
+    function toggleLock(idx) {
+      if (!STATE.hasRolled) return;
+      STATE.locked[idx] = !STATE.locked[idx];
+      SOUND.sfxLock();
+      haptic(10);
+      updateDice();
+    }
+
+    function playHand() {
+      if (!STATE.hasRolled) return;
+      const hand = evaluateHand(STATE.dice);
+      const result = computeScore(STATE.dice, hand);
+
+      // 役名ポップ + 全画面フラッシュ + 効果音 + ハプティック
+      showHandPopup(hand);
+      screenFlash(hand.tier);
+      SOUND.sfxConfirm(hand.tier);
+      haptic(hand.tier >= 4 ? [60, 30, 60, 30, 100] : hand.tier >= 3 ? [40, 20, 60] : 30 + hand.tier * 10);
+
+      // ダイス演出（tier に応じて強度変化）
+      dieEls().forEach((el) => {
+        el.classList.remove('bounce', 'epic');
+        void el.offsetWidth;
+        el.classList.add(hand.tier >= 4 ? 'epic' : 'bounce');
+      });
+
+      // total 表示パルス
+      if (hand.tier >= 3) {
+        const t = $('f-total');
+        t.classList.remove('epic');
+        void t.offsetWidth;
+        t.classList.add('epic');
+      }
+
+      // パーティクル
+      const dArea = $('dice-area').getBoundingClientRect();
+      const cx = dArea.left + dArea.width / 2;
+      const cy = dArea.top + dArea.height / 2;
+      const tierColors = {
+        0: ['#9d8fc7', '#c0b8d8'],
+        1: ['#4be6ff', '#fff'],
+        2: ['#6bff8e', '#4be6ff'],
+        3: ['#ff3d8b', '#ffd24a', '#fff'],
+        4: ['#ffd24a', '#ff3d8b', '#4be6ff', '#fff'],
+        5: ['#ffd24a', '#ff3d8b', '#4be6ff', '#6bff8e', '#fff', '#c084ff'],
+      };
+      const partCount = [0, 12, 20, 35, 60, 100][hand.tier] || 0;
+      if (partCount) spawnParticles(cx, cy, partCount, tierColors[hand.tier]);
+
+      // tier 4+ で紙吹雪
+      if (hand.tier >= 4) spawnConfetti(hand.tier === 5 ? 80 : 50);
+
+      // トリンケット発動演出（順次フラッシュ + 差分ポップ + 音 + 連鎖コンボ）
+      const trinketEls = document.querySelectorAll('.trinket');
+      result.activated.forEach((idx, k) => {
+        setTimeout(() => {
+          const el = trinketEls[idx];
+          if (!el) return;
+          el.classList.remove('activated');
+          void el.offsetWidth;
+          el.classList.add('activated');
+          SOUND.sfxTrinket(idx);
+          const t = STATE.trinkets[idx];
+          if (t) showDeltaPop(el, 'cat-' + t.cat, t.badge);
+          if (k >= 1) showComboCounter(k + 1);
+        }, 80 + k * 110);
+      });
+
+      shake($('dice-area'));
+      shake($('hud-score').parentElement.parentElement);
+
+      const fromScore = STATE.anteScore;
+      STATE.anteScore += result.total;
+
+      // マイルストーン
+      checkMilestone(fromScore, STATE.anteScore);
+
+      // スコアカウントアップ + ティック音
+      const dur = 800 + Math.min(800, hand.tier * 150);
+      animateNumber($('hud-score'), fromScore, STATE.anteScore, dur);
+      const tickCount = Math.min(12, 4 + hand.tier * 2);
+      for (let i = 0; i < tickCount; i++) {
+        setTimeout(() => SOUND.sfxScoreTick(), (dur / tickCount) * i);
+      }
+
+      const target = targetFor(STATE.ante);
+      const pct = Math.min(100, (STATE.anteScore / target) * 100);
+      $('progress').style.width = pct + '%';
+      $('progress').classList.toggle('cleared', STATE.anteScore >= target);
+
+      showScorePopup('+' + formatNum(result.total), cx, dArea.top + 20);
+
+      // ターン消費
+      STATE.turnsLeft--;
+      STATE.hasRolled = false;
+      STATE.locked = [false, false, false];
+      STATE.rollsLeft = getMaxRolls();
+      STATE.phase = 'ready';
+
+      const wait = 900 + Math.min(800, hand.tier * 200);
+      setTimeout(() => {
+        updateDice();
+        updateHandDisplay();
+        updateHud();
+
+        if (STATE.anteScore >= target) {
+          onAnteCleared();
+        } else if (STATE.turnsLeft <= 0) {
+          onGameOver();
+        }
+      }, wait);
+    }
+
+    // ============== モーダル ==============
+    function showModal(html) {
+      $('modal-content').innerHTML = html;
+      $('modal').classList.remove('hidden');
+    }
+    function hideModal() {
+      $('modal').classList.add('hidden');
+    }
+
+    function rollRarity(ante) {
+      const lgWeight = 4 + ante * 1.8;
+      const rareWeight = 22 + ante * 1.2;
+      const commonWeight = Math.max(40, 100 - lgWeight - rareWeight);
+      const total = lgWeight + rareWeight + commonWeight;
+      const r = Math.random() * total;
+      if (r < lgWeight) return 'legendary';
+      if (r < lgWeight + rareWeight) return 'rare';
+      return 'common';
+    }
+
+    function pickOffer(pool, count) {
+      const offer = [];
+      const tmpPool = [...pool];
+      for (let i = 0; i < count && tmpPool.length > 0; i++) {
+        const targetRarity = rollRarity(STATE.ante);
+        const tiers = [targetRarity, 'rare', 'common', 'legendary'];
+        let picked = null;
+        for (const tier of tiers) {
+          const cands = tmpPool.filter(t => (t.rarity || 'common') === tier);
+          if (cands.length > 0) {
+            picked = cands[Math.floor(Math.random() * cands.length)];
+            break;
+          }
+        }
+        if (!picked) break;
+        offer.push(picked);
+        tmpPool.splice(tmpPool.indexOf(picked), 1);
+      }
+      return offer;
+    }
+
+    // OVERKILL ランク判定
+    function getOverkillRank(score, target) {
+      const ratio = score / target;
+      if (ratio >= 100) return { name: 'GODLIKE',     mult: 5, colors: ['#ffffff', '#ffd24a', '#ff3d8b', '#c084ff', '#4be6ff'] };
+      if (ratio >= 50)  return { name: 'CHAOS',       mult: 4, colors: ['#ffd24a', '#ff3d8b', '#c084ff'] };
+      if (ratio >= 20)  return { name: 'ULTRA KILL',  mult: 4, colors: ['#ffd24a', '#ff3d8b'] };
+      if (ratio >= 10)  return { name: 'MEGA KILL',   mult: 3, colors: ['#ff3d8b', '#c084ff'] };
+      if (ratio >= 5)   return { name: 'OVERKILL',    mult: 3, colors: ['#ff3d8b', '#ffd24a'] };
+      if (ratio >= 2)   return { name: 'GREAT',       mult: 2, colors: ['#4be6ff', '#6bff8e'] };
+      if (ratio >= 1.2) return { name: 'CLEAR',       mult: 1, colors: ['#6bff8e'] };
+      return null;
+    }
+
+    function calcReward(rank) {
+      const base = 3;
+      const turnBonus = STATE.turnsLeft * 1;
+      const rollBonus = Math.floor(STATE.rollsLeft / 2);
+      const overkillBonus = rank ? rank.mult : 0;
+      return { base, turnBonus, rollBonus, overkillBonus, total: base + turnBonus + rollBonus + overkillBonus };
+    }
+
+    function onAnteCleared() {
+      const target = targetFor(STATE.ante);
+      const rank = getOverkillRank(STATE.anteScore, target);
+      const reward = calcReward(rank);
+      STATE.coins += reward.total;
+      // ボス撃破演出
+      showBossDefeated();
+      haptic([100, 50, 100, 50, 150]);
+
+      // OVERKILL 演出
+      if (rank && rank.mult >= 2) {
+        showOverkillBanner(rank);
+        screenFlash(Math.min(5, rank.mult));
+        spawnConfetti(60 + rank.mult * 30);
+        SOUND.sfxVictory();
+      } else {
+        SOUND.sfxClear();
+        spawnConfetti(80);
+      }
+
+      if (STATE.ante >= MAX_ANTE) {
+        setTimeout(() => onVictory(), 1200);
+        return;
+      }
+
+      // ショップ初期化
+      STATE.shopOffer = pickOffer(getShopPool(), 3);
+      STATE.shopRerolls = 0;
+
+      setTimeout(() => openShop(reward, rank), rank && rank.mult >= 2 ? 1100 : 600);
+    }
+
+    function getShopPool() {
+      return TRINKET_DEFS.filter(t =>
+        !STATE.trinkets.find(x => x.id === t.id) &&
+        !STATE.shopOffer.find(x => x.id === t.id)
+      );
+    }
+
+    function rerollCost() {
+      return 1 + STATE.shopRerolls;
+    }
+
+    function openShop(reward, rank) {
+      // レジェンド在庫があれば追加演出
+      const hasLegend = STATE.shopOffer.some(t => t.rarity === 'legendary');
+      if (hasLegend) {
+        setTimeout(() => {
+          spawnConfetti(60);
+          screenFlash(5);
+          SOUND.sfxVictory();
+        }, 200);
+      }
+      renderShop({ firstOpen: true, reward, rank });
+    }
+
+    function renderShop(opts = {}) {
+      const target = targetFor(STATE.ante);
+      const cards = STATE.shopOffer.map(t => {
+        const rarity = t.rarity || 'common';
+        const price = RARITY_META[rarity].price;
+        const canBuy = STATE.coins >= price;
+        return `
+          <div class="shop-card cat-${t.cat} rarity-${rarity} ${canBuy ? '' : 'disabled'}" data-id="${t.id}">
+            <div class="chip">${CAT_META[t.cat].label}</div>
+            <div class="rarity-chip rarity-${rarity}">${RARITY_META[rarity].label}</div>
+            <div class="icon">${t.icon}</div>
+            <div class="name">${t.name}</div>
+            <div class="badge">${t.badge}</div>
+            <div class="trigger">${t.trigger}</div>
+            <div class="desc">${t.desc}</div>
+            <div class="price ${canBuy ? '' : 'cant'}">💰 ${price}G</div>
+          </div>
+        `;
+      }).join('') || '<div class="empty-shop">在庫なし</div>';
+
+      const rerollC = rerollCost();
+      const canReroll = STATE.coins >= rerollC && getShopPool().length > 0;
+
+      let rewardBlock = '';
+      if (opts.firstOpen) {
+        const r = opts.reward;
+        const rank = opts.rank;
+        const rankLine = rank
+          ? `<div class="rank-badge rank-mult-${rank.mult}">${rank.name}</div>`
+          : '';
+        rewardBlock = `
+          ${rankLine}
+          <div class="reward-grid">
+            <div><span>基本報酬</span><b>+${r.base}G</b></div>
+            <div><span>残ターン × ${STATE.turnsLeft}</span><b>+${r.turnBonus}G</b></div>
+            <div><span>残ロール</span><b>+${r.rollBonus}G</b></div>
+            ${r.overkillBonus ? `<div><span>OVERKILLボーナス</span><b>+${r.overkillBonus}G</b></div>` : ''}
+            <div class="reward-total"><span>合計獲得</span><b>+${r.total}G</b></div>
+          </div>
+        `;
+      }
+
+      showModal(`
+        <h2>アンティ ${STATE.ante} 突破！</h2>
+        <div class="sub">${formatNum(STATE.anteScore)} / ${formatNum(target)}</div>
+        ${rewardBlock}
+        <div class="coins-bar">
+          <span class="coin-label">所持金</span>
+          <span class="coin-value">💰 ${STATE.coins}G</span>
+        </div>
+        <div style="text-align:center; color:var(--text-dim); font-size:0.78rem; margin-bottom:6px;">
+          欲しいトリンケットを購入 / リロールで在庫入替 / 見送って貯金
+        </div>
+        <div class="shop-grid">${cards}</div>
+        <div class="shop-actions">
+          <button class="reroll-btn" id="reroll-btn" ${canReroll ? '' : 'disabled'}>
+            🔄 リロール <span class="cost">${rerollC}G</span>
+          </button>
+          <button class="continue-btn" id="continue-btn">次のアンティへ →</button>
+        </div>
+      `);
+
+      document.querySelectorAll('.shop-card').forEach(el => {
+        el.addEventListener('click', () => {
+          if (el.classList.contains('disabled')) {
+            SOUND.tone(180, 0.08, 'square', 0.06);
+            shake(el);
+            return;
+          }
+          buyTrinket(el.dataset.id, el);
+        });
+      });
+      $('reroll-btn').addEventListener('click', rerollShop);
+      $('continue-btn').addEventListener('click', advanceAnte);
+    }
+
+    function buyTrinket(id, cardEl) {
+      const def = TRINKET_DEFS.find(t => t.id === id);
+      if (!def) return;
+      const price = RARITY_META[def.rarity || 'common'].price;
+      if (STATE.coins < price) return;
+      STATE.coins -= price;
+      STATE.trinkets.push(def);
+      STATE.shopOffer = STATE.shopOffer.filter(t => t.id !== id);
+
+      // 演出
+      const r = cardEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      if (def.rarity === 'legendary') {
+        spawnParticles(cx, cy, 100, ['#ffd24a', '#ff3d8b', '#c084ff', '#4be6ff', '#fff']);
+        spawnConfetti(140);
+        screenFlash(5);
+        SOUND.sfxVictory();
+      } else if (def.rarity === 'rare') {
+        spawnParticles(cx, cy, 40, ['#4be6ff', '#fff', '#c084ff']);
+        screenFlash(3);
+        SOUND.sfxClear();
+      } else {
+        spawnParticles(cx, cy, 20, ['#9d8fc7', '#fff']);
+        SOUND.sfxConfirm(2);
+      }
+      setTimeout(() => renderShop(), 250);
+    }
+
+    function rerollShop() {
+      const cost = rerollCost();
+      if (STATE.coins < cost) return;
+      const pool = getShopPool();
+      if (pool.length === 0) return;
+      STATE.coins -= cost;
+      STATE.shopRerolls++;
+      const remaining = STATE.shopOffer.length;
+      const newPool = TRINKET_DEFS.filter(t => !STATE.trinkets.find(x => x.id === t.id));
+      STATE.shopOffer = pickOffer(newPool, Math.max(remaining, 3));
+      SOUND.sfxRoll();
+      // レジェンド出たら祝福
+      if (STATE.shopOffer.some(t => t.rarity === 'legendary')) {
+        setTimeout(() => {
+          spawnConfetti(60);
+          screenFlash(5);
+          SOUND.sfxVictory();
+        }, 100);
+      }
+      renderShop();
+    }
+
+    function showOverkillBanner(rank) {
+      const el = document.createElement('div');
+      el.className = 'overkill-banner mult-' + rank.mult;
+      el.textContent = rank.name;
+      const grad = rank.colors.length > 1
+        ? `linear-gradient(90deg, ${rank.colors.join(', ')}, ${rank.colors[0]})`
+        : rank.colors[0];
+      el.style.setProperty('--ok-grad', grad);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function advanceAnte() {
+      hideModal();
+      STATE.ante++;
+      STATE.anteScore = 0;
+      STATE.turnsLeft = getMaxTurns();
+      STATE.rollsLeft = getMaxRolls();
+      STATE.hasRolled = false;
+      STATE.locked = [false, false, false];
+      STATE.phase = 'ready';
+      renderTrinkets();
+      updateDice();
+      updateHandDisplay();
+      updateBossPanel();
+      updateHud();
+      // 次のボス登場
+      setTimeout(() => showBossEntrance(), 250);
+    }
+
+    function onGameOver() {
+      const target = targetFor(STATE.ante);
+      const boss = BOSSES[STATE.ante - 1];
+      // 死亡演出
+      showDeathOverlay();
+      SOUND.sfxDeath();
+      haptic([200, 100, 200, 100, 400]);
+      setTimeout(() => {
+        showModal(`
+          <h2 class="defeat">YOU DIED</h2>
+          <div class="boss-defeat-portrait" style="--boss-color: ${boss.color};">${boss.icon}</div>
+          <div class="sub" style="color: ${boss.color};"><b>${boss.name}</b> に敗北</div>
+          <div class="death-quote">"${boss.deathQuote}"</div>
+          <div style="text-align:center; margin:12px 0; font-size:1rem;">
+            ${formatNum(STATE.anteScore)} / ${formatNum(target)}<br>
+            <span style="color:var(--text-dim); font-size:0.82rem;">
+              到達アンティ ${STATE.ante} / 獲得トリンケット ${STATE.trinkets.length} 個 / 所持金 ${STATE.coins}G
+            </span>
+          </div>
+          <button class="restart-btn" id="restart-btn">⚱ 転生する</button>
+        `);
+        $('restart-btn').addEventListener('click', restartGame);
+      }, 1800);
+    }
+
+    function onVictory() {
+      SOUND.sfxVictory();
+      spawnConfetti(250);
+      setTimeout(() => spawnConfetti(150), 600);
+      showModal(`
+        <h2 class="victory">下剋上 達成！</h2>
+        <div class="sub">全 ${MAX_ANTE} 役職を打倒し、社長を引きずり下ろした</div>
+        <div style="text-align:center; margin:12px 0; font-size:1.05rem;">
+          最終アンティスコア ${formatNum(STATE.anteScore)}<br>
+          <span style="color:var(--text-dim); font-size:0.85rem;">獲得トリンケット ${STATE.trinkets.length} 個</span>
+        </div>
+        <button class="restart-btn" id="restart-btn">もう一度</button>
+      `);
+      $('restart-btn').addEventListener('click', restartGame);
+    }
+
+    function restartGame() {
+      hideModal();
+      STATE.ante = 1;
+      STATE.anteScore = 0;
+      STATE.turnsLeft = TURNS_PER_ANTE;
+      STATE.rollsLeft = ROLLS_PER_TURN;
+      STATE.dice = [1, 1, 1];
+      STATE.locked = [false, false, false];
+      STATE.hasRolled = false;
+      STATE.trinkets = [];
+      STATE.coins = 4;
+      STATE.shopOffer = [];
+      STATE.shopRerolls = 0;
+      STATE.phase = 'ready';
+      renderTrinkets();
+      updateDice();
+      updateHandDisplay();
+      updateHud();
+      setTimeout(() => showBossEntrance(), 300);
+    }
+
+    // ============== イベント ==============
+    $('mute-btn').addEventListener('click', () => {
+      SOUND.enabled = !SOUND.enabled;
+      $('mute-btn').textContent = SOUND.enabled ? '🔊' : '🔇';
+      if (SOUND.enabled) SOUND.tone(660, 0.1, 'triangle', 0.1);
     });
+    $('roll-btn').addEventListener('click', rollDice);
+    $('play-btn').addEventListener('click', playHand);
+    document.querySelectorAll('.die').forEach((el, i) => {
+      el.addEventListener('click', () => toggleLock(i));
+    });
+    document.addEventListener('keydown', (e) => {
+      if ($('modal').classList.contains('hidden') === false) return;
+      if (e.key === 'r' || e.key === 'R' || e.key === ' ') {
+        e.preventDefault();
+        if (!$('roll-btn').disabled) rollDice();
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!$('play-btn').disabled) playHand();
+      }
+      if (e.key >= '1' && e.key <= '3') {
+        toggleLock(parseInt(e.key) - 1);
+      }
+    });
+
+    // 初期化
+    renderTrinkets();
+    updateDice();
+    updateHandDisplay();
+    updateHud();
+    setTimeout(() => showBossEntrance(), 400);
   </script>
 </body>
 </html>
