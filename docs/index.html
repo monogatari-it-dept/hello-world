@@ -385,7 +385,7 @@
     .hud-value.ante { color: var(--cyan); }
     .hud-value.turns { color: var(--green); }
     .hud-value.rolls { color: #c084ff; }
-    .hud-value.coins { color: var(--gold); text-shadow: 0 0 8px rgba(255, 210, 74, 0.4); }
+    .hud-value.coins { color: #6bff8e; text-shadow: 0 0 8px rgba(107, 255, 142, 0.5); }
 
     /* Progress bar */
     .progress {
@@ -603,16 +603,40 @@
       100% { transform: rotate(720deg) scale(1); }
     }
 
-    /* Dice area */
+    /* Dice area - 緑フェルト風カジノテーブル */
     .dice-area {
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 16px;
-      padding: 24px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      padding: 28px 12px;
+      background:
+        radial-gradient(ellipse at center, #1f5d3a 0%, #0e3920 60%, #061d10 100%);
+      border: 1.5px solid #3d7a52;
+      border-radius: 14px;
+      box-shadow:
+        inset 0 0 30px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 4px 0 rgba(0,0,0,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .dice-area::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(45deg, transparent 0, transparent 6px, rgba(255,255,255,0.015) 6px, rgba(255,255,255,0.015) 7px);
+      pointer-events: none;
+    }
+    /* 高 tier 時、フェルトが燃える */
+    .dice-area.burning {
+      animation: feltBurn 1.2s ease-out;
+    }
+    @keyframes feltBurn {
+      0%   { box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 4px 0 rgba(0,0,0,0.4); }
+      30%  { box-shadow: inset 0 0 80px rgba(255,80,0,0.7), 0 0 40px rgba(255,80,0,0.5); border-color: #ff7700; }
+      100% { box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 4px 0 rgba(0,0,0,0.4); }
     }
     .die {
       width: 90px;
@@ -657,38 +681,129 @@
       100% { transform: rotate(720deg) scale(1); }
     }
 
-    /* Hand display */
+    /* Hand display - Balatro 風 */
     .hand-display {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #0e0820, #1a0a3a);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
       align-items: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 0 rgba(0,0,0,0.3);
     }
     .hand-name {
-      font-size: 1.2rem;
-      font-weight: 700;
+      font-size: 1.3rem;
+      font-weight: 800;
       color: var(--text-dim);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .hand-name .lvl {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
     }
     .hand-name.high { color: var(--text-dim); }
     .hand-name.pair { color: var(--cyan); }
     .hand-name.straight { color: var(--green); }
-    .hand-name.three { color: var(--pink); text-shadow: 0 0 12px var(--pink); }
+    .hand-name.three, .hand-name.fib, .hand-name.prime, .hand-name.genesis,
+    .hand-name.royal, .hand-name.even, .hand-name.odd, .hand-name.lucky7, .hand-name.unlucky {
+      color: var(--pink);
+      text-shadow: 0 0 14px var(--pink);
+    }
+    .hand-name.sixfire, .hand-name.onestorm {
+      color: var(--gold);
+      text-shadow: 0 0 18px var(--gold), 0 0 6px #fff;
+    }
+
     .formula {
       display: flex;
       gap: 6px;
-      align-items: baseline;
+      align-items: center;
       font-variant-numeric: tabular-nums;
-      font-weight: 700;
+      font-weight: 900;
     }
-    .formula .base { color: var(--cyan); font-size: 1.6rem; min-width: 2.5ch; text-align: right; }
-    .formula .mult { color: var(--pink); font-size: 1.6rem; min-width: 2.5ch; text-align: right; }
-    .formula .op { color: var(--text-dim); font-size: 1.3rem; }
-    .formula .total { color: var(--gold); font-size: 2rem; min-width: 4ch; text-align: right; text-shadow: 0 0 8px rgba(255, 210, 74, 0.5); }
+    .formula .chips-box,
+    .formula .mult-box {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      min-width: 3ch;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.6);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .formula .chips-box {
+      background: linear-gradient(180deg, #4be6ff, #0d7088);
+      border: 1.5px solid #79f0ff;
+    }
+    .formula .mult-box  {
+      background: linear-gradient(180deg, #ff4747, #8a0e0e);
+      border: 1.5px solid #ff8585;
+    }
+    .formula .x {
+      color: var(--text-dim);
+      font-size: 1.3rem;
+      font-weight: 800;
+      padding: 0 4px;
+    }
+    .formula .eq {
+      color: var(--text-dim);
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+    .formula .total {
+      color: var(--gold);
+      font-size: 2rem;
+      min-width: 4ch;
+      text-align: right;
+      text-shadow: 0 0 12px rgba(255, 210, 74, 0.7), 0 2px 0 rgba(0,0,0,0.6);
+      font-weight: 900;
+    }
+    /* 燃えるスコア（高tier） */
+    .formula .total.on-fire {
+      color: #ffe14a;
+      text-shadow:
+        0 0 8px #ffe14a,
+        0 0 18px #ff7700,
+        0 0 36px #ff3300,
+        0 0 4px #fff;
+      animation: scoreFire 0.8s ease-out;
+    }
+    @keyframes scoreFire {
+      0%   { transform: scale(0.9); }
+      30%  { transform: scale(1.5) rotate(-3deg); }
+      55%  { transform: scale(1.1) rotate(2deg); }
+      100% { transform: scale(1); }
+    }
+    .formula .chips-box.on-fire {
+      animation: chipsBoxBurn 0.6s ease-out;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.5),
+                  0 0 20px #4be6ff, 0 0 40px rgba(75,230,255,0.6);
+    }
+    .formula .mult-box.on-fire {
+      animation: multBoxBurn 0.6s ease-out;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.5),
+                  0 0 24px #ff4747, 0 0 50px rgba(255,71,71,0.7), 0 0 80px #ff7700;
+    }
+    @keyframes chipsBoxBurn {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.2) translateY(-4px); }
+    }
+    @keyframes multBoxBurn {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.3) translateY(-6px) rotate(-2deg); }
+    }
 
     /* Actions */
     .actions {
@@ -1382,6 +1497,79 @@
     /* 横スクロール領域の慣性 */
     .trinkets { -webkit-overflow-scrolling: touch; }
 
+    /* ===== 炎エフェクト ===== */
+    .fire-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 56;
+      font-size: 1.6rem;
+      filter: drop-shadow(0 0 8px #ff5500);
+      animation: fireRise var(--fp-dur, 1.4s) ease-out forwards;
+    }
+    @keyframes fireRise {
+      0%   { transform: translate(0, 0) scale(0.8) rotate(0); opacity: 0.95; }
+      40%  { opacity: 1; }
+      100% { transform: translate(var(--fx, 0), -260px) scale(0.2) rotate(var(--fr, 90deg)); opacity: 0; }
+    }
+
+    .fire-banner {
+      position: fixed;
+      top: 14%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.3);
+      font-size: clamp(2.4rem, 9vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      z-index: 68;
+      white-space: nowrap;
+      background: linear-gradient(180deg, #fff8d4, #ffe14a 30%, #ff7700 60%, #b00000);
+      background-size: 100% 200%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 0 8px #ffe14a)
+        drop-shadow(0 0 18px #ff5500)
+        drop-shadow(0 0 32px #ff2200);
+      animation: fireBannerPop 1.8s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, fireBannerShimmer 0.8s linear infinite;
+    }
+    @keyframes fireBannerPop {
+      0%   { transform: translateX(-50%) scale(0.1) rotate(-12deg); opacity: 0; }
+      18%  { transform: translateX(-50%) scale(1.4) rotate(3deg); opacity: 1; }
+      30%  { transform: translateX(-50%) scale(1.1) rotate(-1deg); }
+      80%  { transform: translateX(-50%) scale(1.1); opacity: 1; }
+      100% { transform: translateX(-50%) translateY(-30px) scale(0.8); opacity: 0; }
+    }
+    @keyframes fireBannerShimmer {
+      0%   { background-position: 0 0%; }
+      100% { background-position: 0 200%; }
+    }
+
+    /* 炎ストリーク - 背景の縁が燃える */
+    body.on-fire-bg {
+      animation: bodyFireGlow 1.5s ease-out;
+    }
+    @keyframes bodyFireGlow {
+      0%, 100% { box-shadow: none; }
+      30%      { box-shadow: inset 0 0 120px rgba(255, 80, 0, 0.4), inset 0 0 220px rgba(255, 30, 0, 0.25); }
+    }
+    body.on-fire-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at top, transparent 50%, rgba(255, 80, 0, 0.15) 100%),
+        radial-gradient(ellipse at bottom, transparent 50%, rgba(255, 30, 0, 0.2) 100%);
+      animation: bgFireFade 1.5s ease-out;
+    }
+    @keyframes bgFireFade {
+      0%, 100% { opacity: 0; }
+      30%      { opacity: 1; }
+    }
+
     /* ===== コンボカウンター ===== */
     .combo-counter {
       position: fixed;
@@ -1477,16 +1665,16 @@
         <div class="hud-value score" id="hud-score">0</div>
       </div>
       <div class="hud-item">
-        <div class="hud-label">残ターン</div>
+        <div class="hud-label">Hands</div>
         <div class="hud-value turns" id="hud-turns">4</div>
       </div>
       <div class="hud-item">
-        <div class="hud-label">残ロール</div>
+        <div class="hud-label">Discards</div>
         <div class="hud-value rolls" id="hud-rolls">3</div>
       </div>
       <div class="hud-item">
-        <div class="hud-label">所持金</div>
-        <div class="hud-value coins" id="hud-coins">4G</div>
+        <div class="hud-label">$ Money</div>
+        <div class="hud-value coins" id="hud-coins">$4</div>
       </div>
       <div class="progress">
         <div class="progress-fill" id="progress"></div>
@@ -1502,12 +1690,12 @@
     </div>
 
     <div class="hand-display">
-      <div class="hand-name" id="hand-name">ダイスを振ろう</div>
+      <div class="hand-name" id="hand-name">ダイスを振ろう <span class="lvl" id="hand-lvl"></span></div>
       <div class="formula">
-        <span class="base" id="f-base">0</span>
-        <span class="op">×</span>
-        <span class="mult" id="f-mult">1</span>
-        <span class="op">=</span>
+        <div class="chips-box" id="f-base">0</div>
+        <div class="x">×</div>
+        <div class="mult-box" id="f-mult">1</div>
+        <span class="eq">=</span>
         <span class="total" id="f-total">0</span>
       </div>
     </div>
@@ -1834,6 +2022,7 @@
       shopOffer: [],
       shopRerolls: 0,
       bestScore: 0,
+      fireStreak: 0,
       phase: 'ready', // ready | rolling | rolled | shopping | gameover | victory
     };
 
@@ -1928,8 +2117,10 @@
 
     function updateHandDisplay() {
       const nameEl = $('hand-name');
+      const lvlEl = $('hand-lvl');
       if (!STATE.hasRolled) {
-        nameEl.textContent = 'ダイスを振ろう';
+        nameEl.firstChild && (nameEl.firstChild.nodeValue = 'ダイスを振ろう ');
+        lvlEl.textContent = '';
         nameEl.className = 'hand-name';
         $('f-base').textContent = '0';
         $('f-mult').textContent = '1';
@@ -1938,7 +2129,8 @@
       }
       const hand = evaluateHand(STATE.dice);
       const result = computeScore(STATE.dice, hand);
-      nameEl.textContent = hand.name;
+      nameEl.firstChild ? (nameEl.firstChild.nodeValue = hand.name + ' ') : (nameEl.textContent = hand.name);
+      lvlEl.textContent = `lvl.${hand.tier + 1}`;
       nameEl.className = 'hand-name ' + hand.kind;
       $('f-base').textContent = formatNum(result.base);
       $('f-mult').textContent = formatNum(result.mult);
@@ -2053,7 +2245,7 @@
       $('hud-score').textContent = formatNum(STATE.anteScore);
       $('hud-turns').textContent = STATE.turnsLeft;
       $('hud-rolls').textContent = STATE.rollsLeft;
-      $('hud-coins').textContent = STATE.coins + 'G';
+      $('hud-coins').textContent = '$' + STATE.coins;
       updateBossPanel();
 
       const pct = Math.min(100, (STATE.anteScore / target) * 100);
@@ -2279,6 +2471,48 @@
       setTimeout(() => pop.remove(), 950);
     }
 
+    function spawnFireParticles(x, y, count) {
+      const emojis = ['🔥', '🔥', '🔥', '✨', '💥'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'fire-particle';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const sx = x + (Math.random() - 0.5) * 140;
+        const fx = (Math.random() - 0.5) * 120;
+        const fr = (Math.random() * 360 - 180) + 'deg';
+        const dur = 1 + Math.random() * 0.8;
+        el.style.left = sx + 'px';
+        el.style.top = y + 'px';
+        el.style.fontSize = (1.1 + Math.random() * 1.4) + 'rem';
+        el.style.setProperty('--fx', fx + 'px');
+        el.style.setProperty('--fr', fr);
+        el.style.setProperty('--fp-dur', dur + 's');
+        el.style.animationDelay = (Math.random() * 0.25) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000 + 350);
+      }
+    }
+
+    function showFireBanner(streak) {
+      const el = document.createElement('div');
+      el.className = 'fire-banner';
+      const labels = ['', 'HEATING UP', 'ON FIRE!', 'INFERNO!!', 'BLAZING!!!', 'MELTDOWN!!!!'];
+      const label = labels[Math.min(streak, labels.length - 1)] || 'COSMIC BURN';
+      el.innerHTML = `🔥 ${label} 🔥<br><span style="font-size:0.55em; letter-spacing:0.2em;">×${streak} STREAK</span>`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1900);
+
+      document.body.classList.remove('on-fire-bg');
+      void document.body.offsetWidth;
+      document.body.classList.add('on-fire-bg');
+      setTimeout(() => document.body.classList.remove('on-fire-bg'), 1500);
+
+      // 炎の効果音
+      SOUND.sweep(220, 1200, 0.4, 'sawtooth', 0.14);
+      setTimeout(() => SOUND.tone(880, 0.2, 'square', 0.1), 200);
+      haptic([40, 20, 60, 20, 100]);
+    }
+
     function showComboCounter(n) {
       let el = document.getElementById('combo-counter');
       if (!el) {
@@ -2449,9 +2683,39 @@
       // total 表示パルス
       if (hand.tier >= 3) {
         const t = $('f-total');
-        t.classList.remove('epic');
+        t.classList.remove('epic', 'on-fire');
         void t.offsetWidth;
         t.classList.add('epic');
+        if (hand.tier >= 4) t.classList.add('on-fire');
+      }
+
+      // Chips/Mult ボックスが燃える
+      if (hand.tier >= 3) {
+        ['f-base', 'f-mult'].forEach(id => {
+          const el = $(id);
+          el.classList.remove('on-fire');
+          void el.offsetWidth;
+          el.classList.add('on-fire');
+        });
+      }
+
+      // フェルトが燃える（tier 4+）
+      if (hand.tier >= 4) {
+        const da = $('dice-area');
+        da.classList.remove('burning');
+        void da.offsetWidth;
+        da.classList.add('burning');
+      }
+
+      // 炎パーティクル（tier 3+）と ON FIRE ストリーク
+      if (hand.tier >= 3) {
+        STATE.fireStreak++;
+        const dr = $('dice-area').getBoundingClientRect();
+        const fcount = [0, 0, 0, 12, 30, 60][hand.tier];
+        spawnFireParticles(dr.left + dr.width / 2, dr.top + dr.height - 20, fcount);
+        if (STATE.fireStreak >= 2) showFireBanner(STATE.fireStreak);
+      } else {
+        STATE.fireStreak = 0;
       }
 
       // パーティクル
@@ -2798,6 +3062,7 @@
       STATE.rollsLeft = getMaxRolls();
       STATE.hasRolled = false;
       STATE.locked = [false, false, false];
+      STATE.fireStreak = 0;
       STATE.phase = 'ready';
       renderTrinkets();
       updateDice();
@@ -2862,6 +3127,7 @@
       STATE.coins = 4;
       STATE.shopOffer = [];
       STATE.shopRerolls = 0;
+      STATE.fireStreak = 0;
       STATE.phase = 'ready';
       renderTrinkets();
       updateDice();
